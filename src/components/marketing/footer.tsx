@@ -63,7 +63,7 @@ export function Footer({ brandName = "NexTap" }: FooterProps) {
             </ul>
           </div>
 
-          {/* Live Demos & Portal */}
+          {/* Showcases & Portal */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
               Explore

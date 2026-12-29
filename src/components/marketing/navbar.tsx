@@ -22,7 +22,7 @@ export interface NavbarProps {
 const NAV_LINKS = [
   { href: "#how-it-works", label: "How It Works" },
   { href: "#features", label: "Features" },
-  { href: "#live-demo", label: "Live Demo" },
+  { href: "#live-demo", label: "Templates" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "FAQ" },
   { href: "#contact", label: "Contact" },

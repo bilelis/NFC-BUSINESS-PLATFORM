@@ -1060,7 +1060,7 @@ export function BusinessPageView({
                 color: overCover ? "#FFFFFF" : textColor,
               }}
             >
-              Live Demo
+              Preview
             </span>
           )}
         </div>

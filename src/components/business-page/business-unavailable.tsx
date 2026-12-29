@@ -49,7 +49,7 @@ export function BusinessUnavailable({ slug }: BusinessUnavailableProps) {
             </Link>
           </Button>
           <Button asChild variant="outline" className="min-h-[44px]">
-            <Link href="/demo/restaurant">View Live Demo</Link>
+            <Link href="/demo/restaurant">Explore Templates</Link>
           </Button>
         </div>
 

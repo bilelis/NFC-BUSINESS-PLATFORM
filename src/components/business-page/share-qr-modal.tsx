@@ -265,7 +265,7 @@ export function ShareQrModal({
 
         {demoMode && (
           <p className="text-center text-[11px] text-muted-foreground">
-            Interactive demo preview · QR points to this demo URL
+            Preview mode · QR points to this showcase URL
           </p>
         )}
       </DialogContent>

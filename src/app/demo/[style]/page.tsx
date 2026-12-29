@@ -32,13 +32,13 @@ export async function generateMetadata({
 
   if (!business) {
     return {
-      title: "Demo Not Found",
+      title: "Showcase Not Found",
     };
   }
 
   return {
-    title: `${business.business_name} — ${DEMO_LABELS[business.slug as DemoSlug] ?? business.category} Live Demo`,
-    description: `Interactive NexTap digital business page demo for ${business.category}. Sample data only.`,
+    title: `${business.business_name} — ${DEMO_LABELS[business.slug as DemoSlug] ?? business.category} Showcase`,
+    description: `Preview of a NexTap digital business page for ${business.category}. Sample showcase.`,
   };
 }
 
@@ -54,7 +54,7 @@ export default async function DemoStylePage({ params }: DemoPageProps) {
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-background">
-      {/* Floating Demo Switcher Bar */}
+      {/* Floating Showcase Switcher Bar */}
       <div className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-2.5">
           <div className="flex shrink-0 items-center gap-2.5">
@@ -69,12 +69,12 @@ export default async function DemoStylePage({ params }: DemoPageProps) {
 
             <Badge variant="warning" className="hidden gap-1 md:inline-flex">
               <Sparkles className="h-3 w-3" />
-              Interactive Demo — Sample Data
+              Sample Showcase
             </Badge>
           </div>
 
           <nav
-            aria-label="Demo style switcher"
+            aria-label="Template style switcher"
             className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-lg border border-border/70 bg-muted/60 p-1 sm:flex-initial"
           >
             {DEMO_SLUGS.map((slug) => {
@@ -99,7 +99,7 @@ export default async function DemoStylePage({ params }: DemoPageProps) {
 
         <div className="flex items-center justify-center border-t border-border/50 bg-amber-500/10 py-1 text-[10px] font-medium text-amber-700 dark:text-amber-300 md:hidden">
           <Sparkles className="mr-1 h-3 w-3 shrink-0" />
-          Interactive Demo — Sample Data
+          Sample Showcase
         </div>
       </div>
 

@@ -149,13 +149,13 @@ export function LiveDemoPreview() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Live Demo Preview
+            Industry Templates
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             See how NexTap adapts to every industry
           </h2>
           <p className="mt-4 text-base text-muted-foreground">
-            Switch between four sample businesses below, or open any full interactive demo page.
+            Switch between four sample businesses below, or open any full preview page.
           </p>
         </div>
 
@@ -222,12 +222,12 @@ export function LiveDemoPreview() {
             <div className="mt-1 flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center lg:mt-4 lg:pt-2">
               <Button size="lg" asChild className="min-h-[44px] w-full shadow-sm shadow-primary/20 sm:w-auto">
                 <Link href={`/demo/${business.slug}`}>
-                  Open Full Live Demo
+                  Open Full Preview
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Badge variant="secondary" className="w-fit self-center py-1 text-xs sm:self-auto">
-                Interactive Demo · Sample Data
+                Sample Showcase
               </Badge>
             </div>
           </div>
