@@ -129,3 +129,52 @@ Executed against a production build (`node node_modules/next/dist/bin/next start
 3. **Next.js build warning — multiple lockfiles:** `next build` detected `C:\Users\LOQ\package-lock.json` alongside this repo's `package-lock.json`. Setting `outputFileTracingRoot` in `next.config.ts` silences this warning.
 4. **Vitest configLoader warning:** Vitest `5.1.2` prints an advisory about ESM syntax in `vitest.config.ts` loaded as CommonJS. Using `vitest.config.mts` or `"type": "module"` suppresses it.
 5. **Initial QA script observation:** Headline `"Your Business. One Smart Connection."` is split across inline markup (`Your Business. <span class="gradient-text">One Smart Connection.</span>`), which passed rendered text verification.
+
+---
+
+## 8. Live Supabase Verification (via Supabase MCP)
+
+**Date:** 2026-12-29  
+**Supabase Project:** `nextap-nfc-saas` (ref: `ldokmqoiuwlnphedykwp`, region: `eu-west-3`, Postgres 17, org: `ai flow` — Free tier)  
+**Project URL:** `https://ldokmqoiuwlnphedykwp.supabase.co`  
+**Auth Mode:** Publishable key (`sb_publishable_...`) stored only in git-ignored `.env.local` (no secret/service-role key committed or placed in client code).
+
+### Applied Migrations & Seed
+1. `initial_schema` (`supabase/migrations/20261229000001_initial_schema.sql`) — **PASS**
+2. `rls_and_security` (`supabase/migrations/20261229000002_rls_and_security.sql`) — **PASS**
+3. `storage_buckets` (`supabase/migrations/20261229000003_storage_buckets.sql`) — **PASS**
+4. `phase2_loyalty_prep` (`supabase/migrations/20261229000004_phase2_loyalty_prep.sql`) — **PASS**
+5. `supabase/seed.sql` — **PASS** (`site_settings` row `id = 1` with 3 configurable `"Contact us"` plans)
+
+### Database & Bucket Checks
+- `pg_tables`: **10/10** `public` tables have `rowsecurity = true`.
+- `storage.buckets`: `business-assets` exists (`public = true`, `file_size_limit = 5242880`).
+- `public.get_business_slug_status('does-not-exist')` → `'not_found'`.
+
+### Live Supabase Advisors (`get_advisors`)
+- **Security (0 ERROR, 2 WARN — intentional):**
+  - `anon_security_definer_function_executable` & `authenticated_security_definer_function_executable` on `public.get_business_slug_status(p_slug text)`. This RPC is intentionally public and `SECURITY DEFINER` (with `SET search_path = ''`) so `/[slug]` can distinguish `'inactive'` from `'not_found'` without exposing any business fields. Remediation docs: [lint 0028](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable), [lint 0029](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
+- **Performance (0 ERROR, 3 WARN, 10 INFO — non-blocking on new DB):**
+  - `multiple_permissive_policies` (3 tables: `business_links`, `businesses`, `profiles` have separate readable `public` vs `super_admin` `SELECT` policies) — [lint 0006](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies).
+  - `unindexed_foreign_keys` (1 INFO: Phase 2 `loyalty_transactions.created_by`) — [lint 0001](https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys).
+  - `unused_index` (9 INFO: expected on a freshly created database) — [lint 0005](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index).
+
+### Live Production-Server HTTP & RLS Checks (with `.env.local`)
+| Check | Expected | Actual |
+| --- | --- | --- |
+| `GET /api/health` | `200`, `supabaseConfigured: true`, `databaseConnected: true` | **`200` PASS** |
+| `GET /` | `200` rendering live seeded `site_settings` plans | **`200` PASS** (`Starter`, `Contact us` present) |
+| `GET /admin` (unauthenticated) | `307` redirect to `/admin/login` | **`307` PASS** (`http://localhost:3015/admin/login?next=%2Fadmin`) |
+| `GET /api/admin/businesses` (unauthenticated) | `401` JSON | **`401` PASS** (`Authentication required.`) |
+| `GET /nonexistent-slug-xyz` | `404` | **`404` PASS** |
+| `POST /api/contact` (valid JSON) | `201` + row persisted in `contact_messages` | **`500` → Fixed → `201` PASS** (row verified via SQL with `status = 'new'`, then deleted) |
+| REST `anon` `SELECT` on `contact_messages` | Empty / blocked | **`[]` (HTTP 200) PASS** |
+| REST `anon` `SELECT` on `page_events` | Empty / blocked | **`[]` (HTTP 200) PASS** |
+| REST `anon` `SELECT` on `site_settings` | Public singleton row | **`[{"id":1,"brand_name":"NexTap"}]` (HTTP 200) PASS** |
+
+### Bug Caught & Fixed During Live Testing
+- **`src/app/api/contact/route.ts`**: Previously chained `.select("id").single()` after `.insert(...)` on `public.contact_messages`. Because `anon` intentionally has `INSERT`-only RLS (no `SELECT` policy), PostgreSQL rejected the `RETURNING` clause (`500`). Removed `.select("id").single()`, rebuilt, and re-verified `HTTP 201` with confirmed DB persistence and cleanup.
+
+### Still Pending User Action
+- Create the first Supabase Auth user and promote `public.profiles.role = 'super_admin'` to test authenticated `/admin` CRUD, Storage uploads, and live analytics charts.
+- Import the pushed GitHub repository in Vercel and configure production environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_NAME`).

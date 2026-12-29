@@ -68,17 +68,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data, error } = await supabase
-    .from("contact_messages")
-    .insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
-      business_type: parsed.data.business_type,
-      message: parsed.data.message,
-    })
-    .select("id")
-    .single();
+  // Do not chain .select() here: anon users intentionally have INSERT-only RLS
+  // on contact_messages and cannot SELECT submitted rows back.
+  const { error } = await supabase.from("contact_messages").insert({
+    name: parsed.data.name,
+    email: parsed.data.email,
+    phone: parsed.data.phone,
+    business_type: parsed.data.business_type,
+    message: parsed.data.message,
+  });
 
   if (error) {
     return NextResponse.json(
@@ -94,7 +92,6 @@ export async function POST(request: Request) {
     {
       success: true,
       data: {
-        id: data.id,
         message: "Thank you! We received your message and will reply soon.",
       },
     },
