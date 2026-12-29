@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   formatUrl,
@@ -105,5 +107,17 @@ describe("safeHref()", () => {
     expect(safeHref("data:text/html,<script>alert(1)</script>")).toBe("#");
     expect(safeHref("vbscript:msgbox(1)")).toBe("#");
     expect(safeHref("not a url")).toBe("#");
+  });
+});
+
+describe("env client inlining guard", () => {
+  it("uses static process.env dot-access in src/lib/env.ts so Next.js inlines NEXT_PUBLIC_* vars", () => {
+    const envSource = readFileSync(
+      path.resolve(process.cwd(), "src/lib/env.ts"),
+      "utf8"
+    );
+    expect(envSource).not.toContain("process.env[");
+    expect(envSource).toContain("process.env.NEXT_PUBLIC_SUPABASE_URL");
+    expect(envSource).toContain("process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY");
   });
 });
