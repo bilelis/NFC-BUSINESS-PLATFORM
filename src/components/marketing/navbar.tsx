@@ -76,10 +76,10 @@ export function Navbar({ brandName = "NexTap" }: NavbarProps) {
         {/* Brand */}
         <Link
           href="/"
-          className="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          className="group flex min-w-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
         >
-          <BrandMark className="transition-transform duration-200 group-hover:scale-105" />
-          <span className="font-display text-base font-bold tracking-tight">
+          <BrandMark className="shrink-0 transition-transform duration-200 group-hover:scale-105" />
+          <span className="truncate font-display text-base font-bold tracking-tight">
             {brandName}
           </span>
         </Link>
@@ -118,7 +118,7 @@ export function Navbar({ brandName = "NexTap" }: NavbarProps) {
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
           <ThemeToggle />
           <Sheet>
             <SheetTrigger asChild>
@@ -126,16 +126,16 @@ export function Navbar({ brandName = "NexTap" }: NavbarProps) {
                 variant="outline"
                 size="icon"
                 aria-label="Open navigation menu"
-                className="h-9 w-9"
+                className="h-11 w-11 min-h-[44px] min-w-[44px]"
               >
                 <Menu className="h-4 w-4" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[86vw] max-w-xs border-l border-border bg-background p-6">
+            <SheetContent side="right" className="pb-safe flex max-h-[100dvh] w-[86vw] max-w-xs flex-col overflow-y-auto border-l border-border bg-background p-6">
               <SheetHeader className="border-b border-border pb-4">
                 <SheetTitle className="flex items-center gap-2.5 text-left">
-                  <BrandMark />
-                  <span className="font-display text-base font-bold">
+                  <BrandMark className="shrink-0" />
+                  <span className="truncate font-display text-base font-bold">
                     {brandName}
                   </span>
                 </SheetTitle>
@@ -149,7 +149,7 @@ export function Navbar({ brandName = "NexTap" }: NavbarProps) {
                   <SheetClose asChild key={link.href}>
                     <a
                       href={link.href}
-                      className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-accent hover:text-foreground"
+                      className="flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-accent hover:text-foreground"
                     >
                       {link.label}
                     </a>
@@ -159,7 +159,7 @@ export function Navbar({ brandName = "NexTap" }: NavbarProps) {
 
               <div className="mt-auto flex flex-col gap-2.5 border-t border-border pt-5">
                 <SheetClose asChild>
-                  <Button asChild className="w-full justify-center">
+                  <Button asChild className="min-h-[44px] w-full justify-center">
                     <a href="#contact">
                       Get Your Smart Card
                       <ArrowUpRight className="h-4 w-4" />
@@ -170,7 +170,7 @@ export function Navbar({ brandName = "NexTap" }: NavbarProps) {
                   <Button
                     variant="outline"
                     asChild
-                    className="w-full justify-center"
+                    className="min-h-[44px] w-full justify-center"
                   >
                     <Link href="/admin/login">
                       <ShieldCheck className="h-4 w-4" />

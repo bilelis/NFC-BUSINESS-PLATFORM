@@ -301,7 +301,7 @@ function LinkButton({
           <ArrowUpRight className="h-4 w-4 opacity-50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
         </div>
         <div className="w-full min-w-0">
-          <p className="truncate text-sm font-semibold leading-snug">
+          <p className="line-clamp-2 break-words text-sm font-semibold leading-snug">
             {link.label}
           </p>
           <p className="mt-0.5 truncate text-[11px] opacity-65">{meta.label}</p>
@@ -471,7 +471,7 @@ function QuickContactChip({
   isExternal = false,
 }: QuickContactChipProps) {
   const classes =
-    "flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-[11px] font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] min-w-[64px] cursor-pointer";
+    "flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-[11px] font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer";
 
   if (href) {
     return (
@@ -511,7 +511,34 @@ export function BusinessPageView({
 }: BusinessPageViewProps) {
   const [shareOpen, setShareOpen] = React.useState(false);
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
+  const [logoFailed, setLogoFailed] = React.useState(false);
+  const [coverFailed, setCoverFailed] = React.useState(false);
+  const [failedGalleryUrls, setFailedGalleryUrls] = React.useState<Set<string>>(
+    () => new Set()
+  );
+  const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
   const trackedMountRef = React.useRef(false);
+
+  React.useEffect(() => {
+    setLogoFailed(false);
+  }, [business.logo_url]);
+
+  React.useEffect(() => {
+    setCoverFailed(false);
+  }, [business.cover_image_url]);
+
+  React.useEffect(() => {
+    setFailedGalleryUrls(new Set());
+  }, [business.id, business.gallery_images]);
+
+  const markGalleryImageFailed = React.useCallback((url: string) => {
+    setFailedGalleryUrls((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  }, []);
 
   const config = business.page_config ?? {};
   const template: TemplateType = business.template ?? "modern";
@@ -528,7 +555,8 @@ export function BusinessPageView({
   const isLightBg = isLightColor(bgColor);
 
   const showLogo = config.show_logo !== false;
-  const showCover = config.show_cover !== false && Boolean(business.cover_image_url);
+  const showCover =
+    config.show_cover !== false && Boolean(business.cover_image_url) && !coverFailed;
   const showDescription = config.show_description !== false && Boolean(business.description);
   const showLocation =
     config.show_location !== false &&
@@ -550,6 +578,8 @@ export function BusinessPageView({
 
   React.useEffect(() => {
     if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") setLightboxIndex(null);
       else if (e.key === "ArrowRight")
@@ -564,8 +594,40 @@ export function BusinessPageView({
         );
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [lightboxIndex, galleryImages.length]);
+
+  const handleLightboxTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleLightboxTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || galleryImages.length <= 1) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % galleryImages.length
+        );
+      } else {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + galleryImages.length) % galleryImages.length
+        );
+      }
+    }
+  };
 
   const renderGallery = () => {
     if (!showGallery) return null;
@@ -605,37 +667,48 @@ export function BusinessPageView({
                 : "grid-cols-2 sm:grid-cols-3"
           )}
         >
-          {galleryImages.map((item, idx) => (
-            <button
-              key={`${item.url}-${idx}`}
-              type="button"
-              onClick={() => setLightboxIndex(idx)}
-              style={{
-                backgroundColor: hexToRgba(secondaryColor, 0.7),
-                borderColor: hexToRgba(textColor, isLightBg ? 0.1 : 0.14),
-              }}
-              className={cn(
-                "group relative aspect-square cursor-pointer overflow-hidden border text-left",
-                itemRadius,
-                animationsEnabled && "transition-transform duration-200 hover:-translate-y-0.5"
-              )}
-              aria-label={item.caption || `Open gallery photo ${idx + 1}`}
-            >
-              <img
-                src={safeHref(item.url)}
-                alt={item.caption || `${business.business_name} photo ${idx + 1}`}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              {item.caption && (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2.5 pb-2 pt-5">
-                  <p className="truncate text-[11px] font-medium text-white">
-                    {item.caption}
-                  </p>
-                </div>
-              )}
-            </button>
-          ))}
+          {galleryImages.map((item, idx) => {
+            const isFailed = failedGalleryUrls.has(item.url);
+            return (
+              <button
+                key={`${item.url}-${idx}`}
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                style={{
+                  backgroundColor: hexToRgba(secondaryColor, 0.7),
+                  borderColor: hexToRgba(textColor, isLightBg ? 0.1 : 0.14),
+                }}
+                className={cn(
+                  "group relative aspect-square cursor-pointer overflow-hidden border text-left",
+                  itemRadius,
+                  animationsEnabled && "transition-transform duration-200 hover:-translate-y-0.5"
+                )}
+                aria-label={item.caption || `Open gallery photo ${idx + 1}`}
+              >
+                {isFailed ? (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-2 text-center opacity-60">
+                    <Images className="h-6 w-6" />
+                    <span className="text-[10px] font-medium">Photo unavailable</span>
+                  </div>
+                ) : (
+                  <img
+                    src={safeHref(item.url)}
+                    alt={item.caption || `${business.business_name} photo ${idx + 1}`}
+                    loading="lazy"
+                    onError={() => markGalleryImageFailed(item.url)}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                )}
+                {item.caption && (
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2.5 pb-2 pt-5">
+                    <p className="truncate text-[11px] font-medium text-white">
+                      {item.caption}
+                    </p>
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </section>
     );
@@ -831,12 +904,18 @@ export function BusinessPageView({
     }
   }
 
+  const quickActionsLayoutClass =
+    quickActions.length >= 3
+      ? "grid grid-cols-2 gap-2 sm:flex sm:items-stretch"
+      : "flex flex-wrap items-stretch gap-2";
+
   const renderAvatar = (sizeClass: string, shapeClass = "rounded-2xl", ringColor?: string) => {
     if (!showLogo) return null;
-    const content = business.logo_url ? (
+    const content = business.logo_url && !logoFailed ? (
       <img
         src={safeHref(business.logo_url)}
         alt={`${business.business_name} logo`}
+        onError={() => setLogoFailed(true)}
         className="h-full w-full object-cover"
       />
     ) : (
@@ -902,23 +981,23 @@ export function BusinessPageView({
   };
 
   const renderFooter = () => (
-    <footer className="mt-10 flex flex-col items-center gap-4 pb-8 text-center">
+    <footer className="pb-safe mt-10 flex flex-col items-center gap-4 pb-8 text-center">
       {showLocation && (
         <div
-          className="inline-flex max-w-full items-center gap-1.5 text-xs opacity-70"
+          className="inline-flex max-w-full items-start justify-center gap-1.5 px-2 text-xs opacity-70"
           style={{ color: textColor }}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{locationString}</span>
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span className="break-words text-center">{locationString}</span>
         </div>
       )}
       {config.opening_hours && (
         <div
-          className="inline-flex items-center gap-1.5 text-[11px] opacity-60"
+          className="inline-flex max-w-full items-start justify-center gap-1.5 px-2 text-[11px] opacity-60"
           style={{ color: textColor }}
         >
-          <Clock className="h-3.5 w-3.5 shrink-0" />
-          <span>{config.opening_hours}</span>
+          <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span className="break-words">{config.opening_hours}</span>
         </div>
       )}
       {showPoweredBy && (
@@ -961,7 +1040,12 @@ export function BusinessPageView({
 
   const renderTopControls = (overCover = false) =>
     showQrShare ? (
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto flex max-w-[480px] items-center justify-between px-4 pt-4">
+      <div
+        className={cn(
+          "pointer-events-none inset-x-0 top-0 z-30 mx-auto flex max-w-[480px] items-center justify-between px-4 pt-4",
+          demoMode ? "absolute" : "fixed"
+        )}
+      >
         <div className="pointer-events-auto">
           {demoMode && (
             <span
@@ -984,7 +1068,7 @@ export function BusinessPageView({
           type="button"
           onClick={() => setShareOpen(true)}
           aria-label="Share & QR code"
-          className="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-md backdrop-blur-md transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+          className="pointer-events-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-md backdrop-blur-md transition-transform duration-200 hover:scale-105 active:scale-95 cursor-pointer"
           style={{
             backgroundColor: overCover
               ? "rgba(12,12,15,0.55)"
@@ -995,7 +1079,7 @@ export function BusinessPageView({
             color: overCover ? "#FFFFFF" : textColor,
           }}
         >
-          <QrCode className="h-3.5 w-3.5" />
+          <QrCode className="h-4 w-4" />
           <Share2 className="h-3.5 w-3.5 opacity-80" />
         </button>
       </div>
@@ -1005,20 +1089,20 @@ export function BusinessPageView({
     /* 1. MINIMAL TEMPLATE */
     if (template === "minimal") {
       return (
-        <div className="mx-auto w-full max-w-[460px] px-6 pt-20 pb-8">
+        <div className="mx-auto w-full max-w-[460px] px-4 pt-20 pb-8 sm:px-6">
           <div className="flex flex-col items-center text-center">
             {renderAvatar("h-20 w-20", "rounded-full", hexToRgba(textColor, 0.15))}
             <p
-              className="mt-5 text-[11px] font-medium uppercase tracking-[0.2em] opacity-60"
+              className="mt-5 max-w-full break-words text-[11px] font-medium uppercase tracking-[0.2em] opacity-60"
               style={{ color: textColor }}
             >
               {displaySubtitle}
             </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">
+            <h1 className="mt-2 max-w-full break-words text-3xl font-semibold tracking-tight">
               {displayHeading}
             </h1>
             {showDescription && (
-              <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-75">
+              <p className="mt-3 max-w-sm break-words text-sm leading-relaxed opacity-75">
                 {business.description}
               </p>
             )}
@@ -1026,7 +1110,7 @@ export function BusinessPageView({
           </div>
 
           {quickActions.length > 0 && (
-            <div className="mt-7 flex items-stretch gap-2">{quickActions}</div>
+            <div className={cn("mt-7", quickActionsLayoutClass)}>{quickActions}</div>
           )}
 
           {config.cta_label && config.cta_url && (
@@ -1077,6 +1161,7 @@ export function BusinessPageView({
                 <img
                   src={safeHref(business.cover_image_url)}
                   alt={`${business.business_name} cover`}
+                  onError={() => setCoverFailed(true)}
                   className="h-full w-full object-cover"
                 />
                 <div
@@ -1088,7 +1173,7 @@ export function BusinessPageView({
               </div>
             )}
 
-            <div className={cn("px-6 pb-8", showCover ? "-mt-12 relative z-10" : "pt-10")}>
+            <div className={cn("px-4 pb-8 sm:px-6", showCover ? "-mt-12 relative z-10" : "pt-10")}>
               <div className="flex flex-col items-center text-center">
                 <div
                   className="rounded-full p-1"
@@ -1102,18 +1187,18 @@ export function BusinessPageView({
 
                 {config.badge_text && (
                   <span
-                    className="mt-4 inline-flex items-center rounded-full border px-3 py-0.5 text-[10px] font-medium uppercase tracking-[0.22em]"
+                    className="mt-4 inline-flex max-w-full items-center break-words rounded-full border px-3 py-0.5 text-[10px] font-medium uppercase tracking-[0.22em]"
                     style={badgeStyle}
                   >
                     {config.badge_text}
                   </span>
                 )}
 
-                <h1 className="font-playfair mt-3 text-3xl font-semibold tracking-wide">
+                <h1 className="font-playfair mt-3 max-w-full break-words text-3xl font-semibold tracking-wide">
                   {displayHeading}
                 </h1>
                 <p
-                  className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.2em]"
+                  className="mt-1.5 max-w-full break-words text-[11px] font-medium uppercase tracking-[0.2em]"
                   style={{ color: primaryColor }}
                 >
                   {displaySubtitle}
@@ -1125,7 +1210,7 @@ export function BusinessPageView({
                 />
 
                 {showDescription && (
-                  <p className="max-w-sm text-sm leading-relaxed opacity-80">
+                  <p className="max-w-sm break-words text-sm leading-relaxed opacity-80">
                     {business.description}
                   </p>
                 )}
@@ -1133,7 +1218,7 @@ export function BusinessPageView({
               </div>
 
               {quickActions.length > 0 && (
-                <div className="mt-6 flex items-stretch gap-2">{quickActions}</div>
+                <div className={cn("mt-6", quickActionsLayoutClass)}>{quickActions}</div>
               )}
 
               {config.cta_label && config.cta_url && (
@@ -1176,6 +1261,7 @@ export function BusinessPageView({
               <img
                 src={safeHref(business.cover_image_url)}
                 alt={`${business.business_name} dining banner`}
+                onError={() => setCoverFailed(true)}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -1193,33 +1279,33 @@ export function BusinessPageView({
               }}
             />
 
-            <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 px-5 pb-4">
+            <div className="absolute inset-x-0 bottom-0 flex items-end gap-3.5 px-4 pb-4 sm:gap-4 sm:px-5">
               {renderAvatar("h-16 w-16", "rounded-2xl", hexToRgba(primaryColor, 0.6))}
               <div className="min-w-0 flex-1 pb-0.5">
                 {config.badge_text && (
                   <span
-                    className="mb-1.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide backdrop-blur-md"
+                    className="mb-1.5 inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide backdrop-blur-md"
                     style={{
                       backgroundColor: hexToRgba(primaryColor, 0.22),
                       borderColor: hexToRgba(primaryColor, 0.45),
                       color: isLightBg ? textColor : "#FFFFFF",
                     }}
                   >
-                    <Clock className="h-2.5 w-2.5" />
-                    {config.badge_text}
+                    <Clock className="h-2.5 w-2.5 shrink-0" />
+                    <span className="truncate">{config.badge_text}</span>
                   </span>
                 )}
-                <h1 className="truncate text-2xl font-bold leading-tight tracking-tight">
+                <h1 className="line-clamp-2 break-words text-2xl font-bold leading-tight tracking-tight">
                   {displayHeading}
                 </h1>
-                <p className="truncate text-xs opacity-80">{displaySubtitle}</p>
+                <p className="break-words text-xs opacity-80">{displaySubtitle}</p>
               </div>
             </div>
           </div>
 
-          <div className="px-5 pt-4">
+          <div className="px-4 pt-4 sm:px-5">
             {showDescription && (
-              <p className="text-sm leading-relaxed opacity-80">
+              <p className="break-words text-sm leading-relaxed opacity-80">
                 {business.description}
               </p>
             )}
@@ -1242,7 +1328,7 @@ export function BusinessPageView({
             )}
 
             {quickActions.length > 0 && (
-              <div className="mt-5 flex items-stretch gap-2">{quickActions}</div>
+              <div className={cn("mt-5", quickActionsLayoutClass)}>{quickActions}</div>
             )}
 
             {config.cta_label && config.cta_url && (
@@ -1304,6 +1390,7 @@ export function BusinessPageView({
               <img
                 src={safeHref(business.cover_image_url)}
                 alt={`${business.business_name} lookbook`}
+                onError={() => setCoverFailed(true)}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -1322,7 +1409,7 @@ export function BusinessPageView({
             />
             {config.badge_text && (
               <span
-                className="absolute left-5 top-16 inline-flex items-center px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em]"
+                className="absolute left-4 top-16 inline-flex max-w-[calc(100%-2rem)] items-center truncate px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] sm:left-5"
                 style={{
                   backgroundColor: primaryColor,
                   color: isLightColor(primaryColor) ? "#0A0A0B" : "#FFFFFF",
@@ -1333,13 +1420,13 @@ export function BusinessPageView({
             )}
           </div>
 
-          <div className="relative z-10 -mt-10 px-5">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-bold leading-none tracking-tight">
+          <div className="relative z-10 -mt-10 px-4 sm:px-5">
+            <div className="flex items-end justify-between gap-3 sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <h1 className="break-words text-3xl font-bold leading-none tracking-tight">
                   {displayHeading}
                 </h1>
-                <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.14em] opacity-70">
+                <p className="mt-1.5 break-words text-xs font-medium uppercase tracking-[0.14em] opacity-70">
                   {displaySubtitle}
                 </p>
               </div>
@@ -1347,7 +1434,7 @@ export function BusinessPageView({
             </div>
 
             {showDescription && (
-              <p className="mt-4 text-sm leading-relaxed opacity-80">
+              <p className="mt-4 break-words text-sm leading-relaxed opacity-80">
                 {business.description}
               </p>
             )}
@@ -1405,7 +1492,7 @@ export function BusinessPageView({
             )}
 
             {quickActions.length > 0 && (
-              <div className="mt-5 flex items-stretch gap-2">{quickActions}</div>
+              <div className={cn("mt-5", quickActionsLayoutClass)}>{quickActions}</div>
             )}
 
             {renderGallery()}
@@ -1427,21 +1514,21 @@ export function BusinessPageView({
             }}
           >
             <div className="h-2 w-full" style={{ backgroundColor: primaryColor }} />
-            <div className="p-6">
-              <div className="flex items-center gap-4">
+            <div className="p-4 sm:p-6">
+              <div className="flex items-center gap-3.5 sm:gap-4">
                 {renderAvatar("h-16 w-16", "rounded-xl", hexToRgba(primaryColor, 0.35))}
                 <div className="min-w-0 flex-1">
-                  <h1 className="truncate text-xl font-bold tracking-tight">
+                  <h1 className="break-words text-xl font-bold tracking-tight">
                     {displayHeading}
                   </h1>
                   <p
-                    className="mt-0.5 truncate text-sm font-medium"
+                    className="mt-0.5 break-words text-sm font-medium"
                     style={{ color: primaryColor }}
                   >
                     {displaySubtitle}
                   </p>
                   {config.badge_text && (
-                    <p className="mt-1 truncate text-xs opacity-65">
+                    <p className="mt-1 break-words text-xs opacity-65">
                       {config.badge_text}
                     </p>
                   )}
@@ -1450,7 +1537,7 @@ export function BusinessPageView({
 
               {showDescription && (
                 <p
-                  className="mt-5 border-t pt-4 text-sm leading-relaxed opacity-80"
+                  className="mt-5 break-words border-t pt-4 text-sm leading-relaxed opacity-80"
                   style={{ borderColor: hexToRgba(textColor, 0.1) }}
                 >
                   {business.description}
@@ -1458,7 +1545,7 @@ export function BusinessPageView({
               )}
 
               {quickActions.length > 0 && (
-                <div className="mt-5 flex items-stretch gap-2">{quickActions}</div>
+                <div className={cn("mt-5", quickActionsLayoutClass)}>{quickActions}</div>
               )}
 
               {highlights.length > 0 && (
@@ -1519,7 +1606,7 @@ export function BusinessPageView({
     return (
       <div className="mx-auto w-full max-w-[460px] px-4 pt-16 pb-8">
         <div
-          className="relative overflow-hidden rounded-[28px] border p-5 shadow-2xl"
+          className="relative overflow-hidden rounded-[28px] border p-4 shadow-2xl sm:p-5"
           style={{
             backgroundColor: hexToRgba(secondaryColor, isLightBg ? 0.85 : 0.72),
             borderColor: hexToRgba(textColor, isLightBg ? 0.1 : 0.14),
@@ -1532,6 +1619,7 @@ export function BusinessPageView({
               <img
                 src={safeHref(business.cover_image_url)}
                 alt={`${business.business_name} cover`}
+                onError={() => setCoverFailed(true)}
                 className="h-full w-full object-cover"
               />
               <div
@@ -1542,13 +1630,13 @@ export function BusinessPageView({
               />
               {config.badge_text && (
                 <span
-                  className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
+                  className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
                 >
                   <span
-                    className="h-1.5 w-1.5 rounded-full"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ backgroundColor: primaryColor }}
                   />
-                  {config.badge_text}
+                  <span className="truncate">{config.badge_text}</span>
                 </span>
               )}
             </div>
@@ -1563,24 +1651,24 @@ export function BusinessPageView({
             {renderAvatar("h-20 w-20", "rounded-2xl", secondaryColor)}
             {!showCover && config.badge_text && (
               <span
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-[11px] font-medium"
+                className="mt-4 inline-flex max-w-full items-center gap-1.5 break-words rounded-full border px-3 py-0.5 text-[11px] font-medium"
                 style={badgeStyle}
               >
                 <span
-                  className="h-1.5 w-1.5 rounded-full"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: primaryColor }}
                 />
-                {config.badge_text}
+                <span className="truncate">{config.badge_text}</span>
               </span>
             )}
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-[26px]">
+            <h1 className="mt-3 max-w-full break-words text-2xl font-bold tracking-tight sm:text-[26px]">
               {displayHeading}
             </h1>
-            <p className="mt-1 text-xs font-medium uppercase tracking-[0.14em] opacity-65">
+            <p className="mt-1 max-w-full break-words text-xs font-medium uppercase tracking-[0.14em] opacity-65">
               {displaySubtitle}
             </p>
             {showDescription && (
-              <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-80">
+              <p className="mt-3 max-w-sm break-words text-sm leading-relaxed opacity-80">
                 {business.description}
               </p>
             )}
@@ -1588,7 +1676,7 @@ export function BusinessPageView({
           </div>
 
           {quickActions.length > 0 && (
-            <div className="mt-6 flex items-stretch gap-2">{quickActions}</div>
+            <div className={cn("mt-6", quickActionsLayoutClass)}>{quickActions}</div>
           )}
         </div>
 
@@ -1622,7 +1710,7 @@ export function BusinessPageView({
   return (
     <div
       className={cn(
-        "relative min-h-screen w-full overflow-x-clip antialiased",
+        "relative min-h-[100dvh] w-full overflow-x-clip antialiased",
         fontClass
       )}
       style={{
@@ -1689,14 +1777,19 @@ export function BusinessPageView({
           role="dialog"
           aria-modal="true"
           aria-label="Photo gallery viewer"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          className="pb-safe fixed inset-0 z-50 flex touch-pan-y items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
           onClick={() => setLightboxIndex(null)}
+          onTouchStart={handleLightboxTouchStart}
+          onTouchEnd={handleLightboxTouchEnd}
         >
           <button
             type="button"
-            onClick={() => setLightboxIndex(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex(null);
+            }}
             aria-label="Close gallery"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            className="absolute right-4 top-4 z-10 flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
           >
             <X className="h-5 w-5" />
           </button>
@@ -1713,7 +1806,7 @@ export function BusinessPageView({
                   );
                 }}
                 aria-label="Previous photo"
-                className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="absolute left-3 top-1/2 z-10 flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:left-4"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
@@ -1724,7 +1817,7 @@ export function BusinessPageView({
                   setLightboxIndex((lightboxIndex + 1) % galleryImages.length);
                 }}
                 aria-label="Next photo"
-                className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="absolute right-3 top-1/2 z-10 flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:right-4"
               >
                 <ChevronRight className="h-6 w-6" />
               </button>
@@ -1732,25 +1825,37 @@ export function BusinessPageView({
           )}
 
           <div
-            className="flex max-h-[90vh] max-w-4xl flex-col items-center gap-3"
+            className="flex max-h-[88dvh] w-full max-w-4xl flex-col items-center gap-3 px-12 sm:px-14"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={safeHref(galleryImages[lightboxIndex].url)}
-              alt={
-                galleryImages[lightboxIndex].caption ||
-                `${business.business_name} photo ${lightboxIndex + 1}`
-              }
-              className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
-            />
-            <div className="flex flex-col items-center gap-1 text-center text-white">
+            {failedGalleryUrls.has(galleryImages[lightboxIndex].url) ? (
+              <div className="flex h-64 w-full max-w-md flex-col items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 text-white/70">
+                <Images className="h-10 w-10 opacity-60" />
+                <p className="text-sm font-medium">Photo unavailable</p>
+              </div>
+            ) : (
+              <img
+                src={safeHref(galleryImages[lightboxIndex].url)}
+                alt={
+                  galleryImages[lightboxIndex].caption ||
+                  `${business.business_name} photo ${lightboxIndex + 1}`
+                }
+                onError={() =>
+                  markGalleryImageFailed(galleryImages[lightboxIndex].url)
+                }
+                className="max-h-[74dvh] w-auto max-w-full rounded-xl object-contain shadow-2xl select-none"
+                draggable={false}
+              />
+            )}
+            <div className="flex max-w-full flex-col items-center gap-1 px-2 text-center text-white">
               {galleryImages[lightboxIndex].caption && (
-                <p className="text-sm font-medium">
+                <p className="break-words text-sm font-medium">
                   {galleryImages[lightboxIndex].caption}
                 </p>
               )}
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-white/65">
                 {lightboxIndex + 1} / {galleryImages.length}
+                {galleryImages.length > 1 ? " · Swipe to browse" : ""}
               </p>
             </div>
           </div>

@@ -25,9 +25,9 @@ export function Footer({ brandName = "NexTap" }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border/70 bg-card/40">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="pb-safe overflow-x-clip border-t border-border/70 bg-card/40">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid gap-8 sm:gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Summary */}
           <div className="lg:col-span-2">
             <Link

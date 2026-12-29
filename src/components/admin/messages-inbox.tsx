@@ -113,12 +113,12 @@ export function MessagesInbox({ initialMessages }: MessagesInboxProps) {
               return (
                 <div
                   key={msg.id}
-                  className="rounded-xl border border-border bg-muted/20 p-4 space-y-3"
+                  className="min-w-0 space-y-3 rounded-xl border border-border bg-muted/20 p-3.5 sm:p-4"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                    <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-semibold">{msg.name}</p>
+                        <p className="break-words text-sm font-semibold">{msg.name}</p>
                         <Badge
                           variant={STATUS_BADGE[msg.status]}
                           className="capitalize text-[10px]"
@@ -131,24 +131,24 @@ export function MessagesInbox({ initialMessages }: MessagesInboxProps) {
                           </Badge>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                         <a
                           href={`mailto:${msg.email}`}
-                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          className="inline-flex min-w-0 items-center gap-1 break-all hover:text-foreground"
                         >
-                          <Mail className="h-3 w-3" />
-                          {msg.email}
+                          <Mail className="h-3 w-3 shrink-0" />
+                          <span className="break-all">{msg.email}</span>
                         </a>
                         {msg.phone && (
                           <a
                             href={`tel:${msg.phone}`}
-                            className="inline-flex items-center gap-1 hover:text-foreground"
+                            className="inline-flex items-center gap-1 break-all hover:text-foreground"
                           >
-                            <Phone className="h-3 w-3" />
-                            {msg.phone}
+                            <Phone className="h-3 w-3 shrink-0" />
+                            <span>{msg.phone}</span>
                           </a>
                         )}
-                        <span>{formatDate(msg.created_at)}</span>
+                        <span className="shrink-0">{formatDate(msg.created_at)}</span>
                       </div>
                     </div>
 
@@ -157,6 +157,7 @@ export function MessagesInbox({ initialMessages }: MessagesInboxProps) {
                         <Button
                           variant="outline"
                           size="sm"
+                          className="min-h-[40px] flex-1 sm:min-h-[34px] sm:flex-none"
                           disabled={isBusy}
                           onClick={() => void updateStatus(msg.id, "read")}
                         >
@@ -172,6 +173,7 @@ export function MessagesInbox({ initialMessages }: MessagesInboxProps) {
                         <Button
                           variant="outline"
                           size="sm"
+                          className="min-h-[40px] flex-1 sm:min-h-[34px] sm:flex-none"
                           disabled={isBusy}
                           onClick={() => void updateStatus(msg.id, "archived")}
                         >
@@ -182,7 +184,7 @@ export function MessagesInbox({ initialMessages }: MessagesInboxProps) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="h-10 w-10 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive sm:h-8 sm:w-8"
                         disabled={isBusy}
                         onClick={() => void deleteMessage(msg.id)}
                         aria-label="Delete message"
@@ -192,7 +194,7 @@ export function MessagesInbox({ initialMessages }: MessagesInboxProps) {
                     </div>
                   </div>
 
-                  <p className="whitespace-pre-wrap rounded-lg border border-border/60 bg-background/60 p-3 text-sm leading-relaxed text-foreground">
+                  <p className="whitespace-pre-wrap break-words rounded-lg border border-border/60 bg-background/60 p-3 text-sm leading-relaxed text-foreground">
                     {msg.message}
                   </p>
                 </div>

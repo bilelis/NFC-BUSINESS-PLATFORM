@@ -147,11 +147,12 @@ export function ImageUploadField({
               )}
             />
           </div>
-          <div className="flex items-center justify-end gap-2 border-t border-border bg-card/90 p-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-card/90 p-2.5">
             <Button
               type="button"
               variant="outline"
               size="sm"
+              className="min-h-[40px] flex-1 sm:min-h-[34px] sm:flex-none"
               disabled={uploading || removing}
               onClick={() => inputRef.current?.click()}
             >
@@ -166,7 +167,7 @@ export function ImageUploadField({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="min-h-[40px] flex-1 text-destructive hover:bg-destructive/10 hover:text-destructive sm:min-h-[34px] sm:flex-none"
               disabled={uploading || removing}
               onClick={() => void handleRemove()}
             >

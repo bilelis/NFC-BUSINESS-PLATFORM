@@ -14,6 +14,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Eye,
   Link2,
   Loader2,
   Nfc,
@@ -67,6 +68,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { ImageUploadField } from "./image-upload-field";
 import { GalleryUploadField } from "./gallery-upload-field";
@@ -286,7 +294,7 @@ function ColorPickerField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="#6366F1"
-          className="font-mono text-xs uppercase"
+          className="font-mono text-base uppercase sm:text-xs"
         />
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -309,6 +317,7 @@ export function BusinessForm({
   const [slugTouched, setSlugTouched] = React.useState(mode === "edit");
   const [saving, setSaving] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState("identity");
+  const [previewOpen, setPreviewOpen] = React.useState(false);
   const [copiedField, setCopiedField] = React.useState<string | null>(null);
   const [qrImgError, setQrImgError] = React.useState(false);
 
@@ -507,19 +516,54 @@ export function BusinessForm({
     (l) => l.url.trim().length > 0
   ).length;
 
+  const previewData = {
+    business_name: values.business_name,
+    slug: currentSlug,
+    category: values.category,
+    description: values.description,
+    city: values.city,
+    country: values.country,
+    logo_url: values.logo_url,
+    cover_image_url: values.cover_image_url,
+    background_image_url: values.background_image_url,
+    background_color: values.background_color,
+    primary_color: values.primary_color,
+    secondary_color: values.secondary_color,
+    text_color: values.text_color,
+    button_style: values.button_style,
+    font_family: values.font_family,
+    template: values.template,
+    tagline: values.tagline,
+    badge_text: values.badge_text,
+    background_position: values.background_position,
+    layout_density: values.layout_density,
+    show_logo: values.show_logo,
+    show_cover: values.show_cover,
+    show_description: values.show_description,
+    show_location: values.show_location,
+    show_gallery: values.show_gallery,
+    gallery_images: values.gallery_images,
+    links: values.links,
+  };
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       {/* Header bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3 min-w-0">
-          <Button asChild variant="outline" size="icon" className="shrink-0">
+        <div className="flex min-w-0 items-center gap-3">
+          <Button
+            asChild
+            variant="outline"
+            size="icon"
+            className="h-10 w-10 shrink-0 sm:h-9 sm:w-9"
+          >
             <Link href="/admin/businesses" aria-label="Back to businesses">
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">
+              <h1 className="truncate text-lg font-bold tracking-tight sm:text-2xl">
                 {mode === "create"
                   ? "Create Business Page"
                   : values.business_name || "Edit Business"}
@@ -535,19 +579,39 @@ export function BusinessForm({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-[40px] flex-1 sm:flex-none xl:hidden"
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Live Preview
+          </Button>
           {mode === "edit" && initialBusiness && (
-            <Button asChild variant="outline" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="min-h-[40px] flex-1 sm:min-h-[36px] sm:flex-none"
+            >
               <a
                 href={`/${encodeURIComponent(initialBusiness.slug)}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                View Live Page
+                View Live
               </a>
             </Button>
           )}
-          <Button type="submit" size="sm" disabled={saving}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={saving}
+            className="min-h-[40px] w-full sm:min-h-[36px] sm:w-auto"
+          >
             {saving ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -567,17 +631,17 @@ export function BusinessForm({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <div className="overflow-x-auto pb-1">
-              <TabsList className="h-auto w-full justify-start gap-1 p-1 sm:w-auto">
-                <TabsTrigger value="identity" className="text-xs sm:text-sm">
+            <div className="overflow-x-auto no-scrollbar pb-1 -mx-3 px-3 sm:mx-0 sm:px-0">
+              <TabsList className="flex h-auto w-max min-w-full justify-start gap-1 p-1">
+                <TabsTrigger value="identity" className="min-h-[38px] shrink-0 text-xs sm:text-sm">
                   <Store className="h-3.5 w-3.5" />
                   1. Identity
                 </TabsTrigger>
-                <TabsTrigger value="branding" className="text-xs sm:text-sm">
+                <TabsTrigger value="branding" className="min-h-[38px] shrink-0 text-xs sm:text-sm">
                   <Palette className="h-3.5 w-3.5" />
                   2. Branding &amp; Gallery
                 </TabsTrigger>
-                <TabsTrigger value="links" className="text-xs sm:text-sm">
+                <TabsTrigger value="links" className="min-h-[38px] shrink-0 text-xs sm:text-sm">
                   <Link2 className="h-3.5 w-3.5" />
                   3. Social Links
                   {configuredLinksCount > 0 && (
@@ -586,11 +650,11 @@ export function BusinessForm({
                     </span>
                   )}
                 </TabsTrigger>
-                <TabsTrigger value="layout" className="text-xs sm:text-sm">
+                <TabsTrigger value="layout" className="min-h-[38px] shrink-0 text-xs sm:text-sm">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   4. Page Config
                 </TabsTrigger>
-                <TabsTrigger value="nfc" className="text-xs sm:text-sm">
+                <TabsTrigger value="nfc" className="min-h-[38px] shrink-0 text-xs sm:text-sm">
                   <Nfc className="h-3.5 w-3.5" />
                   5. NFC &amp; QR
                 </TabsTrigger>
@@ -613,6 +677,7 @@ export function BusinessForm({
                       <Input
                         id="business_name"
                         placeholder="e.g. Café Lumière"
+                        className="text-base sm:text-sm"
                         value={values.business_name}
                         onChange={(e) => handleNameChange(e.target.value)}
                       />
@@ -631,7 +696,7 @@ export function BusinessForm({
                         </span>
                         <Input
                           id="slug"
-                          className="rounded-l-none font-mono text-xs"
+                          className="rounded-l-none font-mono text-base sm:text-xs"
                           placeholder="cafe-lumiere"
                           {...form.register("slug", {
                             onChange: () => setSlugTouched(true),
@@ -657,7 +722,7 @@ export function BusinessForm({
                         name="category"
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                               <SelectValue placeholder="Select category" />
                             </SelectTrigger>
                             <SelectContent>
@@ -672,10 +737,10 @@ export function BusinessForm({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-4 py-2.5">
-                      <div>
+                    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-4 py-2.5">
+                      <div className="min-w-0">
                         <p className="text-sm font-medium">Page Active</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="truncate text-xs text-muted-foreground">
                           Publicly reachable via /{currentSlug || "slug"}
                         </p>
                       </div>
@@ -697,6 +762,7 @@ export function BusinessForm({
                     <Textarea
                       id="description"
                       rows={3}
+                      className="text-base sm:text-sm"
                       placeholder="Brief introduction displayed below the business name..."
                       {...form.register("description")}
                     />
@@ -710,6 +776,7 @@ export function BusinessForm({
                       <Input
                         id="email"
                         type="email"
+                        className="text-base sm:text-sm"
                         placeholder="contact@business.com"
                         {...form.register("email")}
                       />
@@ -718,21 +785,23 @@ export function BusinessForm({
                       <Label htmlFor="phone">Phone</Label>
                       <Input
                         id="phone"
+                        className="text-base sm:text-sm"
                         placeholder="+212 6 00 00 00 00"
                         {...form.register("phone")}
                       />
                     </div>
-                    <div className="space-y-1.5">
+                    <div className="min-w-0 space-y-1.5">
                       <Label htmlFor="whatsapp">WhatsApp Number (auto-creates button)</Label>
                       <Input
                         id="whatsapp"
+                        className="text-base sm:text-sm"
                         placeholder="+212 6 12 34 56 78"
                         value={values.whatsapp}
                         onChange={(e) => handleWhatsappNumberChange(e.target.value)}
                       />
                       {autoWhatsappPreviewUrl && (
-                        <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-700 dark:text-emerald-300">
-                          <span className="truncate font-mono">
+                        <div className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300">
+                          <span className="min-w-0 truncate font-mono">
                             Button ready: {autoWhatsappPreviewUrl}
                           </span>
                           <a
@@ -753,6 +822,7 @@ export function BusinessForm({
                       <Label htmlFor="address">Street Address</Label>
                       <Input
                         id="address"
+                        className="text-base sm:text-sm"
                         placeholder="123 Boulevard d'Anfa"
                         {...form.register("address")}
                       />
@@ -761,6 +831,7 @@ export function BusinessForm({
                       <Label htmlFor="city">City</Label>
                       <Input
                         id="city"
+                        className="text-base sm:text-sm"
                         placeholder="Casablanca"
                         {...form.register("city")}
                       />
@@ -769,6 +840,7 @@ export function BusinessForm({
                       <Label htmlFor="country">Country</Label>
                       <Input
                         id="country"
+                        className="text-base sm:text-sm"
                         placeholder="Morocco"
                         {...form.register("country")}
                       />
@@ -899,7 +971,7 @@ export function BusinessForm({
                         name="button_style"
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -921,7 +993,7 @@ export function BusinessForm({
                         name="font_family"
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -943,7 +1015,7 @@ export function BusinessForm({
                         name="template"
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -965,8 +1037,8 @@ export function BusinessForm({
             {/* SECTION 3: Social Links */}
             <TabsContent value="links">
               <Card>
-                <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-                  <div>
+                <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
                     <CardTitle>Social &amp; Action Links</CardTitle>
                     <CardDescription>
                       Only non-empty, enabled links are saved and displayed on the public page.
@@ -976,6 +1048,7 @@ export function BusinessForm({
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="min-h-[40px] w-full shrink-0 sm:min-h-[36px] sm:w-auto"
                     onClick={() =>
                       append({
                         link_type: "custom",
@@ -1037,10 +1110,12 @@ export function BusinessForm({
                         </div>
                         <div className="grid gap-2.5 sm:grid-cols-[1fr_1.8fr]">
                           <Input
+                            className="text-base sm:text-sm"
                             placeholder={meta.defaultLabel}
                             {...form.register(`links.${index}.label`)}
                           />
                           <Input
+                            className="text-base sm:text-sm"
                             placeholder={
                               currentType === "whatsapp"
                                 ? "+212 6 00 00 00 00 or https://wa.me/212600000000"
@@ -1104,6 +1179,7 @@ export function BusinessForm({
                       <Label htmlFor="tagline">Subtitle / Tagline Override</Label>
                       <Input
                         id="tagline"
+                        className="text-base sm:text-sm"
                         placeholder="Artisanal Coffee & Pastries"
                         {...form.register("tagline")}
                       />
@@ -1112,6 +1188,7 @@ export function BusinessForm({
                       <Label htmlFor="badge_text">Badge Text</Label>
                       <Input
                         id="badge_text"
+                        className="text-base sm:text-sm"
                         placeholder="Open Daily"
                         {...form.register("badge_text")}
                       />
@@ -1120,6 +1197,7 @@ export function BusinessForm({
                       <Label htmlFor="opening_hours">Opening Hours</Label>
                       <Input
                         id="opening_hours"
+                        className="text-base sm:text-sm"
                         placeholder="Mon–Sun · 08:00 – 22:00"
                         {...form.register("opening_hours")}
                       />
@@ -1134,7 +1212,7 @@ export function BusinessForm({
                         name="background_position"
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -1155,7 +1233,7 @@ export function BusinessForm({
                         name="layout_density"
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger>
+                            <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -1240,18 +1318,18 @@ export function BusinessForm({
                         return (
                           <div
                             key={field.id}
-                            className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
+                            className={`flex min-w-0 items-center gap-2.5 rounded-lg border px-2.5 py-2 sm:gap-3 sm:px-3 ${
                               hasUrl
                                 ? "border-border bg-card"
                                 : "border-dashed border-border/70 bg-muted/10 opacity-60"
                             }`}
                           >
-                            <div className="flex items-center gap-1">
+                            <div className="flex shrink-0 items-center gap-1">
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="h-7 w-7"
+                                className="h-9 w-9 sm:h-7 sm:w-7"
                                 disabled={idx === 0}
                                 onClick={() => swap(idx, idx - 1)}
                                 aria-label="Move up"
@@ -1262,7 +1340,7 @@ export function BusinessForm({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="h-7 w-7"
+                                className="h-9 w-9 sm:h-7 sm:w-7"
                                 disabled={idx === fields.length - 1}
                                 onClick={() => swap(idx, idx + 1)}
                                 aria-label="Move down"
@@ -1327,18 +1405,18 @@ export function BusinessForm({
                         <Input
                           readOnly
                           value={stableUrl}
-                          className="font-mono text-xs bg-muted/40"
+                          className="bg-muted/40 font-mono text-base sm:text-xs"
                         />
                       </div>
 
-                      <div className="space-y-1.5 max-w-xs">
+                      <div className="space-y-1.5 sm:max-w-xs">
                         <Label>Initial NFC Card Status</Label>
                         <Controller
                           control={form.control}
                           name="nfc_status"
                           render={({ field }) => (
                             <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger>
+                              <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -1354,9 +1432,9 @@ export function BusinessForm({
                       </div>
                     </div>
                   ) : (
-                    <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+                    <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
                       {/* Live QR Preview */}
-                      <div className="space-y-3">
+                      <div className="min-w-0 space-y-3">
                         <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-white p-4">
                           {!qrImgError && initialBusiness ? (
                             <img
@@ -1373,23 +1451,33 @@ export function BusinessForm({
                           )}
                         </div>
                         {initialBusiness && (
-                          <div className="grid grid-cols-2 gap-2">
-                            <Button asChild variant="outline" size="sm">
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <Button
+                              asChild
+                              variant="outline"
+                              size="sm"
+                              className="min-h-[40px] w-full sm:min-h-[36px]"
+                            >
                               <a
                                 href={`/api/qr/${encodeURIComponent(initialBusiness.slug)}?format=png&download=1`}
                                 download={`${initialBusiness.slug}-qr.png`}
                               >
                                 <Download className="h-3.5 w-3.5" />
-                                PNG
+                                Download PNG
                               </a>
                             </Button>
-                            <Button asChild variant="outline" size="sm">
+                            <Button
+                              asChild
+                              variant="outline"
+                              size="sm"
+                              className="min-h-[40px] w-full sm:min-h-[36px]"
+                            >
                               <a
                                 href={`/api/qr/${encodeURIComponent(initialBusiness.slug)}?format=svg&download=1`}
                                 download={`${initialBusiness.slug}-qr.svg`}
                               >
                                 <Download className="h-3.5 w-3.5" />
-                                SVG
+                                Download SVG
                               </a>
                             </Button>
                           </div>
@@ -1397,13 +1485,13 @@ export function BusinessForm({
                       </div>
 
                       {/* Card Details */}
-                      <div className="space-y-4">
+                      <div className="min-w-0 space-y-4">
                         <div className="grid gap-4 sm:grid-cols-2">
-                          <div className="rounded-lg border border-border bg-muted/30 p-3">
+                          <div className="min-w-0 rounded-lg border border-border bg-muted/30 p-3">
                             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
                               Unique Card Code
                             </p>
-                            <p className="mt-1 font-mono text-sm font-semibold">
+                            <p className="mt-1 break-all font-mono text-sm font-semibold">
                               {initialBusiness?.business_card?.card_code ??
                                 "Pending generation"}
                             </p>
@@ -1419,7 +1507,7 @@ export function BusinessForm({
                                   value={field.value}
                                   onValueChange={field.onChange}
                                 >
-                                  <SelectTrigger>
+                                  <SelectTrigger className="min-h-[40px] text-base sm:text-sm">
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -1437,16 +1525,17 @@ export function BusinessForm({
 
                         <div className="space-y-1.5">
                           <Label>Stable Public URL</Label>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <Input
                               readOnly
                               value={stableUrl}
-                              className="font-mono text-xs bg-muted/40"
+                              className="min-w-0 flex-1 bg-muted/40 font-mono text-base sm:text-xs"
                             />
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
+                              className="min-h-[40px] w-full shrink-0 sm:min-h-[36px] sm:w-auto"
                               onClick={() =>
                                 void handleCopy("Public URL", stableUrl, "pub")
                               }
@@ -1463,16 +1552,17 @@ export function BusinessForm({
 
                         <div className="space-y-1.5">
                           <Label>NFC Chip Programming URL</Label>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <Input
                               readOnly
                               value={stableUrl}
-                              className="font-mono text-xs bg-muted/40"
+                              className="min-w-0 flex-1 bg-muted/40 font-mono text-base sm:text-xs"
                             />
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
+                              className="min-h-[40px] w-full shrink-0 sm:min-h-[36px] sm:w-auto"
                               onClick={() =>
                                 void handleCopy("NFC URL", stableUrl, "nfc")
                               }
@@ -1492,7 +1582,12 @@ export function BusinessForm({
                         </div>
 
                         {initialBusiness && (
-                          <Button asChild variant="secondary" size="sm">
+                          <Button
+                            asChild
+                            variant="secondary"
+                            size="sm"
+                            className="min-h-[40px] w-full sm:min-h-[36px] sm:w-auto"
+                          >
                             <a
                               href={`/${encodeURIComponent(initialBusiness.slug)}`}
                               target="_blank"
@@ -1510,43 +1605,73 @@ export function BusinessForm({
               </Card>
             </TabsContent>
           </Tabs>
+
+          {/* Footer Save Bar */}
+          <div className="mt-6 flex flex-col-reverse gap-2.5 rounded-xl border border-border bg-card/80 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] w-full sm:min-h-[36px] sm:w-auto"
+              >
+                <Link href="/admin/businesses">Cancel</Link>
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="min-h-[44px] w-full sm:min-h-[36px] sm:w-auto xl:hidden"
+                onClick={() => setPreviewOpen(true)}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Live Preview
+              </Button>
+            </div>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={saving}
+              className="min-h-[44px] w-full sm:min-h-[36px] sm:w-auto"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" />
+                  {mode === "create" ? "Create Business" : "Save Changes"}
+                </>
+              )}
+            </Button>
+          </div>
         </div>
 
-        {/* Sticky Mobile Live Preview */}
-        <div className="xl:sticky xl:top-24 xl:self-start">
-          <BusinessLivePreview
-            data={{
-              business_name: values.business_name,
-              slug: currentSlug,
-              category: values.category,
-              description: values.description,
-              city: values.city,
-              country: values.country,
-              logo_url: values.logo_url,
-              cover_image_url: values.cover_image_url,
-              background_image_url: values.background_image_url,
-              background_color: values.background_color,
-              primary_color: values.primary_color,
-              secondary_color: values.secondary_color,
-              text_color: values.text_color,
-              button_style: values.button_style,
-              font_family: values.font_family,
-              template: values.template,
-              tagline: values.tagline,
-              badge_text: values.badge_text,
-              background_position: values.background_position,
-              layout_density: values.layout_density,
-              show_logo: values.show_logo,
-              show_cover: values.show_cover,
-              show_description: values.show_description,
-              show_location: values.show_location,
-              show_gallery: values.show_gallery,
-              gallery_images: values.gallery_images,
-              links: values.links,
-            }}
-          />
+        {/* Sticky Desktop Mobile Live Preview */}
+        <div className="hidden xl:block xl:sticky xl:top-24 xl:self-start">
+          <BusinessLivePreview data={previewData} />
         </div>
       </div>
+
+      {/* Mobile / Tablet Live Preview Dialog */}
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-[380px] max-h-[90dvh] overflow-y-auto p-4 sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Eye className="h-4 w-4 text-primary" />
+              Live Preview
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Real-time preview of your public business card page.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="pt-1">
+            <BusinessLivePreview data={previewData} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </form>
   );
 }

@@ -126,7 +126,12 @@ function getLinkIcon(type: LinkType) {
 
 export function LiveDemoPreview() {
   const [selected, setSelected] = React.useState<DemoSlug>("restaurant");
+  const [coverFailed, setCoverFailed] = React.useState(false);
   const business = DEMO_BUSINESSES[selected];
+
+  React.useEffect(() => {
+    setCoverFailed(false);
+  }, [selected, business.cover_image_url]);
   const isLightBg = isLightColor(business.background_color);
   const isLightPrimary = isLightColor(business.primary_color);
   const fontClass = getFontClass(business.font_family);
@@ -139,7 +144,7 @@ export function LiveDemoPreview() {
   return (
     <section
       id="live-demo"
-      className="scroll-mt-16 border-b border-border/60 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-16 overflow-x-clip border-b border-border/60 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -154,80 +159,82 @@ export function LiveDemoPreview() {
           </p>
         </div>
 
-        <div className="mt-14 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-10 grid items-center gap-8 sm:mt-14 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Vertical Switcher */}
-          <div className="flex flex-col gap-3 lg:col-span-5">
-            {VERTICALS.map((item) => {
-              const Icon = item.icon;
-              const active = selected === item.slug;
-              const demoBiz = DEMO_BUSINESSES[item.slug];
-              return (
-                <button
-                  key={item.slug}
-                  type="button"
-                  onClick={() => setSelected(item.slug)}
-                  className={cn(
-                    "group relative flex w-full cursor-pointer items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-200",
-                    active
-                      ? "border-primary/50 bg-card shadow-md ring-1 ring-primary/20"
-                      : "border-border bg-card/50 hover:border-border hover:bg-card"
-                  )}
-                >
-                  <span
+          <div className="flex min-w-0 flex-col gap-3 lg:col-span-5">
+            <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-3 lg:overflow-visible lg:pb-0">
+              {VERTICALS.map((item) => {
+                const Icon = item.icon;
+                const active = selected === item.slug;
+                const demoBiz = DEMO_BUSINESSES[item.slug];
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() => setSelected(item.slug)}
                     className={cn(
-                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors",
+                      "group relative flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 lg:w-full lg:gap-4 lg:rounded-2xl lg:p-4",
                       active
-                        ? "border-primary/30 bg-primary/10 text-primary"
-                        : "border-border bg-background text-muted-foreground group-hover:text-foreground"
+                        ? "border-primary/50 bg-card shadow-md ring-1 ring-primary/20"
+                        : "border-border bg-card/50 hover:border-border hover:bg-card"
                     )}
                   >
-                    <Icon className="h-5 w-5" />
-                  </span>
+                    <span
+                      className={cn(
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors lg:h-11 lg:w-11 lg:rounded-xl",
+                        active
+                          ? "border-primary/30 bg-primary/10 text-primary"
+                          : "border-border bg-background text-muted-foreground group-hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 lg:h-5 lg:w-5" />
+                    </span>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-sm font-semibold text-foreground sm:text-base">
-                        {item.label}
-                      </span>
-                      <span
-                        className="h-2.5 w-2.5 rounded-full border border-black/10 dark:border-white/20"
-                        style={{ backgroundColor: demoBiz.primary_color }}
-                        aria-hidden="true"
-                      />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="whitespace-nowrap font-display text-sm font-semibold text-foreground lg:text-base">
+                          {item.label}
+                        </span>
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/10 dark:border-white/20"
+                          style={{ backgroundColor: demoBiz.primary_color }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-0.5 hidden text-xs text-muted-foreground lg:block lg:text-sm">
+                        {demoBiz.business_name} · {item.subtitle}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                      {demoBiz.business_name} · {item.subtitle}
-                    </p>
-                  </div>
 
-                  <ChevronRight
-                    className={cn(
-                      "h-4 w-4 shrink-0 transition-transform",
-                      active
-                        ? "translate-x-0.5 text-primary"
-                        : "text-muted-foreground/60"
-                    )}
-                  />
-                </button>
-              );
-            })}
+                    <ChevronRight
+                      className={cn(
+                        "hidden h-4 w-4 shrink-0 transition-transform lg:block",
+                        active
+                          ? "translate-x-0.5 text-primary"
+                          : "text-muted-foreground/60"
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3 pt-2">
-              <Button size="lg" asChild className="shadow-sm shadow-primary/20">
+            <div className="mt-1 flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center lg:mt-4 lg:pt-2">
+              <Button size="lg" asChild className="min-h-[44px] w-full shadow-sm shadow-primary/20 sm:w-auto">
                 <Link href={`/demo/${business.slug}`}>
                   Open Full Live Demo
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Badge variant="secondary" className="py-1 text-xs">
+              <Badge variant="secondary" className="w-fit self-center py-1 text-xs sm:self-auto">
                 Interactive Demo · Sample Data
               </Badge>
             </div>
           </div>
 
           {/* Right Live Smartphone Preview */}
-          <div className="flex flex-col items-center lg:col-span-7">
-            <div className="relative flex w-full max-w-[460px] flex-col items-center justify-center rounded-3xl border border-border/80 bg-card/50 p-6 sm:p-8">
+          <div className="flex min-w-0 flex-col items-center lg:col-span-7">
+            <div className="relative flex w-full max-w-[460px] flex-col items-center justify-center rounded-3xl border border-border/80 bg-card/50 p-4 sm:p-8">
               <div
                 className="pointer-events-none absolute inset-0 rounded-3xl opacity-20 blur-2xl transition-colors duration-500"
                 style={{
@@ -237,10 +244,10 @@ export function LiveDemoPreview() {
               />
 
               {/* Phone Shell */}
-              <div className="relative z-10 w-[280px] rounded-[38px] border-[7px] border-zinc-900 bg-zinc-950 p-2 shadow-2xl ring-1 ring-white/10 dark:border-zinc-800 sm:w-[300px]">
+              <div className="relative z-10 w-full max-w-[280px] rounded-[38px] border-[7px] border-zinc-900 bg-zinc-950 p-2 shadow-2xl ring-1 ring-white/10 dark:border-zinc-800 sm:max-w-[300px]">
                 <div className="mx-auto mb-2 h-4 w-20 rounded-full bg-black" />
 
-                <div className="relative h-[470px] overflow-hidden rounded-[26px]">
+                <div className="relative h-[460px] overflow-hidden rounded-[26px] sm:h-[470px]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={business.slug}
@@ -256,10 +263,11 @@ export function LiveDemoPreview() {
                     >
                       {/* Cover */}
                       <div className="relative h-28 w-full shrink-0 overflow-hidden">
-                        {business.cover_image_url ? (
+                        {business.cover_image_url && !coverFailed ? (
                           <img
                             src={business.cover_image_url}
                             alt={`${business.business_name} cover`}
+                            onError={() => setCoverFailed(true)}
                             className="h-full w-full object-cover"
                           />
                         ) : (

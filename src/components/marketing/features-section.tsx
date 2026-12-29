@@ -96,7 +96,7 @@ export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="scroll-mt-16 border-b border-border/60 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-16 overflow-x-clip border-b border-border/60 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -123,7 +123,7 @@ export function FeaturesSection() {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.4, delay: (index % 4) * 0.05 }}
                 className={cn(
-                  "group relative flex flex-col rounded-2xl border p-6 transition-all duration-300 hover:border-primary/35 hover:shadow-md",
+                  "group relative flex min-w-0 flex-col rounded-2xl border p-5 transition-all duration-300 hover:border-primary/35 hover:shadow-md sm:p-6",
                   isPhase2
                     ? "border-dashed border-primary/35 bg-primary/[0.03] dark:bg-primary/[0.06]"
                     : "border-border bg-card shadow-xs",

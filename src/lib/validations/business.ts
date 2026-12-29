@@ -55,7 +55,7 @@ export const slugSchema = z
   .trim()
   .toLowerCase()
   .min(2, "Slug must be at least 2 characters")
-  .max(64, "Slug must be 64 characters or fewer")
+  .max(63, "Slug must be 63 characters or fewer")
   .regex(
     SLUG_REGEX,
     "Slug can only contain lowercase letters, numbers, and single hyphens"

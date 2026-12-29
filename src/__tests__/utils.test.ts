@@ -18,8 +18,8 @@ describe("slugify()", () => {
     expect(slugify("Maison__Zellige---2026")).toBe("maison-zellige-2026");
   });
 
-  it("truncates slugs to 64 characters", () => {
-    expect(slugify("a".repeat(100)).length).toBe(64);
+  it("truncates slugs to 63 characters", () => {
+    expect(slugify("a".repeat(100)).length).toBe(63);
   });
 });
 

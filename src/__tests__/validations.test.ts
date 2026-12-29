@@ -86,6 +86,8 @@ describe("business validation schemas", () => {
       expect(normalized.data).toBe("cafe-atlas");
     }
 
+    expect(slugSchema.safeParse("a".repeat(63)).success).toBe(true);
+
     const invalidSlugs = [
       "a",
       "-leading-hyphen",
@@ -94,7 +96,7 @@ describe("business validation schemas", () => {
       "has spaces",
       "invalid!!slug",
       "under_score",
-      "a".repeat(65),
+      "a".repeat(64),
       "../admin",
     ];
 

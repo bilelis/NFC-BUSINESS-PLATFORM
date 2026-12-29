@@ -16,7 +16,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   const { slug: rawSlug } = await params;
   const slug = rawSlug.trim().toLowerCase();
 
-  if (slug.length < 2 || slug.length > 64 || !SLUG_REGEX.test(slug)) {
+  if (slug.length < 2 || slug.length > 63 || !SLUG_REGEX.test(slug)) {
     return NextResponse.json(
       { success: false, error: "Invalid business slug format." },
       { status: 400 }

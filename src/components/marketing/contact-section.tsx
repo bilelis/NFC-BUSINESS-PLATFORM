@@ -144,12 +144,12 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="scroll-mt-16 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-16 overflow-x-clip py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="grid gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Info Column */}
-          <div className="flex flex-col justify-between lg:col-span-5">
+          <div className="flex min-w-0 flex-col justify-between lg:col-span-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                 Contact &amp; Orders
@@ -181,7 +181,7 @@ export function ContactSection({
                           variant="outline"
                           size="sm"
                           asChild
-                          className="mt-3"
+                          className="mt-3 min-h-[44px] w-full sm:min-h-[36px] sm:w-auto"
                         >
                           <a
                             href={whatsappHref}
@@ -212,7 +212,7 @@ export function ContactSection({
                     {contactEmail ? (
                       <a
                         href={`mailto:${contactEmail}`}
-                        className="mt-0.5 block truncate text-xs text-primary hover:underline"
+                        className="mt-0.5 block break-all text-xs text-primary hover:underline"
                       >
                         {contactEmail}
                       </a>
@@ -235,8 +235,8 @@ export function ContactSection({
           </div>
 
           {/* Right Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
               <h3 className="font-display text-lg font-semibold text-foreground">
                 Request a quote or ask a question
               </h3>
@@ -276,6 +276,7 @@ export function ContactSection({
                       id="contact-name"
                       placeholder="Your name"
                       autoComplete="name"
+                      className="h-11 text-base sm:h-10 sm:text-sm"
                       aria-invalid={Boolean(errors.name)}
                       {...register("name")}
                     />
@@ -295,6 +296,7 @@ export function ContactSection({
                       type="email"
                       placeholder="you@business.com"
                       autoComplete="email"
+                      className="h-11 text-base sm:h-10 sm:text-sm"
                       aria-invalid={Boolean(errors.email)}
                       {...register("email")}
                     />
@@ -314,6 +316,7 @@ export function ContactSection({
                       type="tel"
                       placeholder="+212 600 000 000"
                       autoComplete="tel"
+                      className="h-11 text-base sm:h-10 sm:text-sm"
                       aria-invalid={Boolean(errors.phone)}
                       {...register("phone")}
                     />
@@ -334,7 +337,10 @@ export function ContactSection({
                         })
                       }
                     >
-                      <SelectTrigger id="contact-business-type">
+                      <SelectTrigger
+                        id="contact-business-type"
+                        className="h-11 text-base sm:h-10 sm:text-sm"
+                      >
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
@@ -361,6 +367,7 @@ export function ContactSection({
                     id="contact-message"
                     rows={4}
                     placeholder="How many smart cards do you need, and which links or features matter most for your business?"
+                    className="text-base sm:text-sm"
                     aria-invalid={Boolean(errors.message)}
                     {...register("message")}
                   />
@@ -375,7 +382,7 @@ export function ContactSection({
                   type="submit"
                   size="lg"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto"
+                  className="min-h-[44px] w-full sm:w-auto"
                 >
                   {isSubmitting ? (
                     <>

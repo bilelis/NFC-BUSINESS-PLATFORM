@@ -67,11 +67,11 @@ export function AdminLoginForm({
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 py-16 pb-safe">
       <div className="pointer-events-none fixed inset-0 grid-bg opacity-40" />
 
-      <div className="fixed right-4 top-4 z-10 flex items-center gap-2">
-        <Button asChild variant="ghost" size="sm">
+      <div className="fixed inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 sm:inset-x-auto sm:right-4 sm:top-4 sm:justify-end sm:p-0 sm:gap-2">
+        <Button asChild variant="ghost" size="sm" className="min-h-[40px] sm:min-h-[36px]">
           <Link href="/">
             <ArrowLeft className="h-3.5 w-3.5" />
             Public Site
@@ -80,7 +80,7 @@ export function AdminLoginForm({
         <ThemeToggle />
       </div>
 
-      <div className="relative z-10 w-full max-w-2xl space-y-6">
+      <div className="relative z-10 w-full max-w-2xl min-w-0 space-y-6">
         <div className="flex flex-col items-center text-center">
           <Link href="/" className="mb-4 flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md">
@@ -131,7 +131,7 @@ export function AdminLoginForm({
                       autoComplete="email"
                       required
                       placeholder="admin@nextap.ma"
-                      className="pl-9"
+                      className="min-h-[44px] pl-9 text-base sm:min-h-[40px] sm:text-sm"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
@@ -148,14 +148,14 @@ export function AdminLoginForm({
                       autoComplete="current-password"
                       required
                       placeholder="••••••••"
-                      className="pl-9"
+                      className="min-h-[44px] pl-9 text-base sm:min-h-[40px] sm:text-sm"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full" disabled={submitting}>
+                <Button type="submit" className="min-h-[44px] w-full sm:min-h-[40px]" disabled={submitting}>
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />

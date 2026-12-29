@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Nfc,
+  Plus,
   PlusCircle,
   Settings,
   ShieldCheck,
@@ -37,6 +38,22 @@ const NAV_ITEMS = [
   { href: "/admin/settings", label: "Settings", icon: Settings, exact: false },
 ] as const;
 
+const BOTTOM_NAV_ITEMS = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true, accent: false },
+  { href: "/admin/businesses", label: "Businesses", icon: Building2, exact: false, accent: false },
+  { href: "/admin/businesses/new", label: "Add", icon: Plus, exact: true, accent: true },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3, exact: false, accent: false },
+  { href: "/admin/settings", label: "Settings", icon: Settings, exact: false, accent: false },
+] as const;
+
+function isNavItemActive(pathname: string, href: string, exact: boolean): boolean {
+  return exact
+    ? pathname === href
+    : pathname === href ||
+        (pathname.startsWith(`${href}/`) &&
+          !(href === "/admin/businesses" && pathname === "/admin/businesses/new"));
+}
+
 function NavLinks({
   pathname,
   onNavigate,
@@ -48,11 +65,7 @@ function NavLinks({
     <nav className="space-y-1">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
-        const isActive = item.exact
-          ? pathname === item.href
-          : pathname === item.href ||
-            (pathname.startsWith(`${item.href}/`) &&
-              !(item.href === "/admin/businesses" && pathname === "/admin/businesses/new"));
+        const isActive = isNavItemActive(pathname, item.href, item.exact);
 
         return (
           <Link
@@ -60,7 +73,7 @@ function NavLinks({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "group flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               isActive
                 ? "bg-primary/12 text-primary border border-primary/20"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground border border-transparent"
@@ -72,7 +85,7 @@ function NavLinks({
                 isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
               )}
             />
-            <span>{item.label}</span>
+            <span className="truncate">{item.label}</span>
           </Link>
         );
       })}
@@ -181,27 +194,27 @@ export function AdminShell({
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-14 sm:h-16 items-center justify-between gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="outline"
                   size="icon"
-                  className="lg:hidden"
+                  className="h-10 w-10 shrink-0 lg:hidden"
                   aria-label="Open admin menu"
                 >
                   <Menu className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-72 p-0 flex flex-col">
+              <SheetContent side="left" className="w-[min(18rem,calc(100vw-2rem))] p-0 flex flex-col">
                 <SheetHeader className="border-b border-border px-5 py-4">
-                  <SheetTitle className="flex items-center gap-2.5 text-base">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <SheetTitle className="flex items-center gap-2.5 text-base min-w-0">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                       <Nfc className="h-4 w-4" />
                     </span>
-                    <span>{brandName} Admin</span>
+                    <span className="truncate">{brandName} Admin</span>
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex-1 overflow-y-auto px-3 py-4">
@@ -215,13 +228,13 @@ export function AdminShell({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
-                    <ExternalLink className="h-4 w-4" />
-                    <span>Visit Public Site</span>
+                    <ExternalLink className="h-4 w-4 shrink-0" />
+                    <span className="truncate">Visit Public Site</span>
                   </Link>
                 </div>
-                <div className="border-t border-border p-3 space-y-2">
+                <div className="border-t border-border p-3 pb-safe space-y-2">
                   {userEmail && (
                     <p className="truncate px-2 text-xs text-muted-foreground">
                       {userEmail}
@@ -230,24 +243,36 @@ export function AdminShell({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full justify-start"
+                    className="min-h-[40px] w-full justify-start"
                     onClick={handleSignOut}
                     disabled={signingOut}
                   >
-                    <LogOut className="h-4 w-4" />
+                    <LogOut className="h-4 w-4 shrink-0" />
                     {signingOut ? "Signing out..." : "Sign Out"}
                   </Button>
                 </div>
               </SheetContent>
             </Sheet>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
+            <Link
+              href="/admin"
+              className="flex min-w-0 items-center gap-2 lg:hidden"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                <Nfc className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate text-sm font-semibold tracking-tight">
+                {brandName}
+              </span>
+            </Link>
+
+            <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
               <span>Admin Console</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link href="/" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -264,10 +289,70 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
+        <main className="flex-1 min-w-0 px-3 py-5 pb-24 sm:px-6 sm:py-6 lg:px-8 lg:pb-10">
+          <div className="mx-auto w-full max-w-7xl min-w-0">{children}</div>
         </main>
       </div>
+
+      {/* Fixed Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile admin navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md lg:hidden pb-safe"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 items-end px-1 pt-1.5 pb-1.5">
+          {BOTTOM_NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = isNavItemActive(pathname, item.href, item.exact);
+
+            if (item.accent) {
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <span
+                    className={cn(
+                      "flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform active:scale-95",
+                      isActive && "ring-2 ring-primary/40 ring-offset-2 ring-offset-background"
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="truncate text-[10px] font-semibold text-primary">
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            }
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-medium transition-colors active:scale-95",
+                  isActive
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-7 w-10 items-center justify-center rounded-full transition-colors",
+                    isActive && "bg-primary/12"
+                  )}
+                >
+                  <Icon className="h-4.5 w-4.5 shrink-0" />
+                </span>
+                <span className="max-w-full truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

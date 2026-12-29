@@ -31,7 +31,7 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-16 border-b border-border/60 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-16 overflow-x-clip border-b border-border/60 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -62,7 +62,7 @@ export function HowItWorks() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.45, delay: index * 0.08 }}
-                className="group relative flex flex-col rounded-2xl border border-border bg-card p-7 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
+                className="group relative flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md sm:p-7"
               >
                 <div className="mb-6 flex items-center justify-between">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-background text-primary shadow-xs transition-colors group-hover:border-primary/30 group-hover:bg-primary/10">

@@ -37,8 +37,16 @@ const spaceGrotesk = Space_Grotesk({
 const siteName = getSiteName();
 const siteUrl = getSiteUrl();
 
+function getSafeMetadataBase(url: string): URL {
+  try {
+    return new URL(url);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: getSafeMetadataBase(siteUrl),
   title: {
     default: `${siteName} — NFC & QR Digital Business Cards for Modern Businesses`,
     template: `%s | ${siteName}`,
@@ -77,6 +85,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
     { media: "(prefers-color-scheme: dark)", color: "#070709" },
@@ -94,7 +103,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${plusJakarta.variable} ${playfair.variable} ${spaceGrotesk.variable}`}
     >
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/25 selection:text-foreground">
+      <body className="min-h-screen overflow-x-clip bg-background font-sans text-foreground antialiased selection:bg-primary/25 selection:text-foreground">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
@@ -103,7 +112,7 @@ export default function RootLayout({
         >
           {children}
           <Toaster
-            position="bottom-right"
+            position="top-center"
             richColors
             closeButton
             toastOptions={{

@@ -56,7 +56,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="scroll-mt-16 border-b border-border/60 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-16 overflow-x-clip border-b border-border/60 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -71,11 +71,11 @@ export function FaqSection() {
           </p>
         </div>
 
-        <div className="mt-12 rounded-2xl border border-border bg-card px-6 py-2 shadow-xs sm:px-8">
+        <div className="mt-10 rounded-2xl border border-border bg-card px-4 py-1 shadow-xs sm:mt-12 sm:px-8 sm:py-2">
           <Accordion type="single" collapsible className="w-full">
             {FAQ_ITEMS.map((item) => (
               <AccordionItem key={item.value} value={item.value}>
-                <AccordionTrigger className="text-sm font-semibold text-foreground sm:text-base">
+                <AccordionTrigger className="min-h-[48px] py-4 text-left text-sm font-semibold text-foreground sm:text-base">
                   {item.question}
                 </AccordionTrigger>
                 <AccordionContent className="text-sm leading-relaxed text-muted-foreground">

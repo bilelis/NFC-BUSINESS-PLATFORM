@@ -115,40 +115,36 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-border/60 pt-14 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
+    <section className="relative overflow-x-clip border-b border-border/60 pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
       {/* Background aesthetic */}
       <div
-        className="pointer-events-none absolute inset-0 grid-bg opacity-55 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_55%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-[110px] dark:bg-indigo-500/20"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute right-[-120px] top-44 h-[320px] w-[320px] rounded-full bg-cyan-500/10 blur-[100px] dark:bg-cyan-500/15"
-        aria-hidden="true"
-      />
+      >
+        <div className="grid-bg absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,#000_55%,transparent_100%)]" />
+        <div className="absolute -top-32 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-indigo-500/15 blur-[110px] dark:bg-indigo-500/20" />
+        <div className="absolute right-[-120px] top-44 h-[320px] w-[320px] rounded-full bg-cyan-500/10 blur-[100px] dark:bg-cyan-500/15" />
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+        <div className="grid items-center gap-10 sm:gap-14 lg:grid-cols-12 lg:gap-10">
           {/* Left Copy Column */}
-          <div className="flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
+          <div className="flex min-w-0 flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-md"
+              className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur-md"
             >
-              <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              Smart NFC &amp; QR Digital Identity Platform
+              <span className="inline-flex h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+              <span className="truncate">Smart NFC &amp; QR Digital Identity Platform</span>
             </motion.div>
 
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.06 }}
-              className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
+              className="font-display text-[2rem] font-bold leading-[1.12] tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
             >
               Your Business.{" "}
               <span className="gradient-text">One Smart Connection.</span>
@@ -174,7 +170,7 @@ export function HeroSection() {
               <Button
                 size="xl"
                 asChild
-                className="w-full shadow-lg shadow-primary/20 sm:w-auto"
+                className="min-h-[48px] w-full shadow-lg shadow-primary/20 sm:w-auto"
               >
                 <a href="#contact">
                   Get Your Smart Card
@@ -185,7 +181,7 @@ export function HeroSection() {
                 size="xl"
                 variant="outline"
                 asChild
-                className="w-full bg-card/60 backdrop-blur-sm sm:w-auto"
+                className="min-h-[48px] w-full bg-card/60 backdrop-blur-sm sm:w-auto"
               >
                 <a href="#how-it-works">Explore How It Works</a>
               </Button>
@@ -196,7 +192,7 @@ export function HeroSection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.55, delay: 0.28 }}
-              className="mt-10 grid w-full max-w-xl grid-cols-2 gap-x-4 gap-y-3 border-t border-border/70 pt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6"
+              className="mt-10 grid w-full max-w-xl grid-cols-2 gap-x-4 gap-y-3 border-t border-border/70 pt-6 text-left sm:flex sm:flex-wrap sm:items-center sm:gap-x-6"
             >
               {TRUST_BADGES.map(({ icon: Icon, label }) => (
                 <li
@@ -215,14 +211,14 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.14 }}
-            className="lg:col-span-6"
+            className="min-w-0 lg:col-span-6"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
-            <div className="relative mx-auto max-w-[540px] rounded-3xl border border-border/80 bg-card/60 p-4 shadow-2xl shadow-black/5 backdrop-blur-xl dark:shadow-black/40 sm:p-6">
+            <div className="relative mx-auto max-w-[540px] rounded-3xl border border-border/80 bg-card/60 p-3 shadow-2xl shadow-black/5 backdrop-blur-xl dark:shadow-black/40 sm:p-6">
               {/* Top Step Pills */}
               <div
-                className="mb-5 flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/70 bg-background/70 p-1.5"
+                className="mb-4 grid grid-cols-3 items-center gap-1 rounded-2xl border border-border/70 bg-background/70 p-1 sm:mb-5 sm:gap-1.5 sm:p-1.5"
                 role="tablist"
                 aria-label="Product demonstration steps"
               >
@@ -236,7 +232,7 @@ export function HeroSection() {
                       aria-selected={active}
                       onClick={() => handleSelectStep(step.id)}
                       className={cn(
-                        "relative flex-1 cursor-pointer whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition-colors",
+                        "relative flex min-h-[40px] cursor-pointer items-center justify-center rounded-xl px-1.5 py-2 text-[11px] font-medium transition-colors sm:px-3 sm:text-xs",
                         active
                           ? "text-foreground"
                           : "text-muted-foreground hover:text-foreground"
@@ -253,15 +249,22 @@ export function HeroSection() {
                           className="absolute inset-0 rounded-xl border border-border bg-card shadow-xs"
                         />
                       )}
-                      <span className="relative z-10">{step.label}</span>
+                      <span className="relative z-10 truncate sm:hidden">
+                        {step.id + 1}. {step.short}
+                      </span>
+                      <span className="relative z-10 hidden whitespace-nowrap sm:inline">
+                        {step.label}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
               {/* Animated Stage */}
-              <div className="relative flex h-[390px] items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-b from-muted/50 via-background to-muted/30 px-4 sm:h-[420px]">
-                {/* Ambient radial glow */}
+              <div className="relative flex h-[300px] items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-gradient-to-b from-muted/50 via-background to-muted/30 min-[400px]:h-[340px] sm:h-[420px]">
+                {/* Scaled inner stage so NFC card + smartphone never clip or overlap on 360px */}
+                <div className="relative flex h-[420px] w-[420px] shrink-0 origin-center scale-[0.68] items-center justify-center min-[400px]:scale-[0.78] sm:scale-100">
+                  {/* Ambient radial glow */}
                 <motion.div
                   className="pointer-events-none absolute h-64 w-64 rounded-full blur-3xl"
                   animate={{
@@ -567,10 +570,11 @@ export function HeroSection() {
                     </div>
                   </div>
                 </motion.div>
+                </div>
               </div>
 
               {/* Dynamic Step Caption + Progress Bar */}
-              <div className="mt-4 flex flex-col gap-3">
+              <div className="mt-4 flex flex-col gap-2">
                 <AnimatePresence mode="wait">
                   <motion.p
                     key={activeStep}
@@ -578,7 +582,7 @@ export function HeroSection() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="min-h-[2.5rem] text-center text-xs leading-relaxed text-muted-foreground sm:text-[13px]"
+                    className="min-h-[2.5rem] px-1 text-center text-xs leading-relaxed text-muted-foreground sm:text-[13px]"
                   >
                     {STEPS[activeStep].caption}
                   </motion.p>
@@ -591,25 +595,27 @@ export function HeroSection() {
                       type="button"
                       onClick={() => handleSelectStep(step.id)}
                       aria-label={`Jump to step ${step.id + 1}: ${step.short}`}
-                      className="h-1.5 w-full cursor-pointer overflow-hidden rounded-full bg-border"
+                      className="flex min-h-[28px] w-full cursor-pointer items-center"
                     >
-                      <motion.span
-                        className="block h-full rounded-full bg-primary"
-                        initial={{ width: "0%" }}
-                        animate={{
-                          width:
-                            step.id < activeStep
-                              ? "100%"
-                              : step.id === activeStep
+                      <span className="block h-1.5 w-full overflow-hidden rounded-full bg-border">
+                        <motion.span
+                          className="block h-full rounded-full bg-primary"
+                          initial={{ width: "0%" }}
+                          animate={{
+                            width:
+                              step.id < activeStep
                                 ? "100%"
-                                : "0%",
-                        }}
-                        transition={{
-                          duration:
-                            step.id === activeStep && !isPaused ? 3.5 : 0.25,
-                          ease: "linear",
-                        }}
-                      />
+                                : step.id === activeStep
+                                  ? "100%"
+                                  : "0%",
+                          }}
+                          transition={{
+                            duration:
+                              step.id === activeStep && !isPaused ? 3.5 : 0.25,
+                            ease: "linear",
+                          }}
+                        />
+                      </span>
                     </button>
                   ))}
                 </div>

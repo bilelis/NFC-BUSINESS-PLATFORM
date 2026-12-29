@@ -136,7 +136,7 @@ export function ShareQrModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm rounded-2xl border-border/80 p-6">
+      <DialogContent className="max-h-[90dvh] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border-border/80 p-5 sm:max-w-sm sm:p-6">
         <DialogHeader className="items-center text-center sm:text-center">
           <div
             className="mb-1 flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm"
@@ -144,7 +144,7 @@ export function ShareQrModal({
           >
             <QrCode className="h-5 w-5" />
           </div>
-          <DialogTitle className="text-lg font-semibold tracking-tight">
+          <DialogTitle className="max-w-full break-words text-lg font-semibold tracking-tight">
             Share {businessName}
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm">
@@ -153,7 +153,7 @@ export function ShareQrModal({
         </DialogHeader>
 
         <div className="my-2 flex flex-col items-center gap-4">
-          <div className="flex h-52 w-52 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3 shadow-inner">
+          <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3 shadow-inner sm:h-52 sm:w-52">
             {previewSrc && !qrFailed ? (
               <img
                 src={previewSrc}
@@ -169,7 +169,7 @@ export function ShareQrModal({
             )}
           </div>
 
-          <div className="flex w-full items-center gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2">
+          <div className="flex w-full items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-3 pr-1.5">
             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
               {publicUrl}
             </span>
@@ -177,54 +177,54 @@ export function ShareQrModal({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-7 w-7 shrink-0"
+              className="h-9 w-9 shrink-0"
               onClick={handleCopy}
               aria-label="Copy link"
             >
               {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <Check className="h-4 w-4 text-emerald-500" />
               ) : (
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-4 w-4" />
               )}
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           {demoMode ? (
             <>
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="min-h-[44px]"
                 onClick={handleDownloadDemoPng}
                 disabled={!demoQrDataUrl}
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-4 w-4" />
                 PNG
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                className="min-h-[44px]"
                 onClick={handleDownloadDemoSvg}
                 disabled={!demoQrSvg}
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-4 w-4" />
                 SVG
               </Button>
             </>
           ) : (
             <>
-              <Button type="button" variant="outline" size="sm" asChild>
+              <Button type="button" variant="outline" className="min-h-[44px]" asChild>
                 <a href={apiPngDownloadUrl} download={`${slug}-qr.png`}>
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4" />
                   PNG
                 </a>
               </Button>
-              <Button type="button" variant="outline" size="sm" asChild>
+              <Button type="button" variant="outline" className="min-h-[44px]" asChild>
                 <a href={apiSvgDownloadUrl} download={`${slug}-qr.svg`}>
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4" />
                   SVG
                 </a>
               </Button>
@@ -232,10 +232,10 @@ export function ShareQrModal({
           )}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2.5">
           <Button
             type="button"
-            className="flex-1 text-white"
+            className="min-h-[44px] flex-1 text-white"
             style={{ backgroundColor: accentColor }}
             onClick={handleCopy}
           >
@@ -255,6 +255,7 @@ export function ShareQrModal({
             type="button"
             variant="secondary"
             size="icon"
+            className="h-11 w-11 min-h-[44px] min-w-[44px] shrink-0"
             onClick={handleNativeShare}
             aria-label="Share page"
           >

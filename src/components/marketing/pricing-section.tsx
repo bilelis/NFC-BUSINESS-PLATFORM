@@ -41,7 +41,7 @@ export function PricingSection({
   return (
     <section
       id="pricing"
-      className="scroll-mt-16 border-b border-border/60 py-20 sm:py-24 lg:py-28"
+      className="scroll-mt-16 overflow-x-clip border-b border-border/60 py-16 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -73,7 +73,7 @@ export function PricingSection({
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.45, delay: index * 0.07 }}
                 className={cn(
-                  "relative flex flex-col rounded-2xl border p-7 transition-all duration-300",
+                  "relative flex min-w-0 flex-col rounded-2xl border p-5 transition-all duration-300 sm:p-7",
                   highlighted
                     ? "border-primary/50 bg-card shadow-xl shadow-primary/10 ring-1 ring-primary/25"
                     : "border-border bg-card shadow-xs hover:border-primary/30 hover:shadow-md"
@@ -143,7 +143,7 @@ export function PricingSection({
                     asChild
                     size="lg"
                     variant={highlighted ? "default" : "outline"}
-                    className="w-full"
+                    className="min-h-[44px] w-full"
                   >
                     <a href="#contact">
                       {plan.cta_label?.trim() || "Request a Quote"}

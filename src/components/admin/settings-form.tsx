@@ -169,29 +169,32 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="brand_name">Brand Name</Label>
             <Input
               id="brand_name"
+              className="text-base sm:text-sm"
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
               required
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="contact_email">Contact Email</Label>
             <Input
               id="contact_email"
               type="email"
+              className="text-base sm:text-sm"
               placeholder="hello@nextap.ma"
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="contact_whatsapp">Contact WhatsApp</Label>
             <Input
               id="contact_whatsapp"
+              className="text-base sm:text-sm"
               placeholder="+212600000000"
               value={contactWhatsapp}
               onChange={(e) => setContactWhatsapp(e.target.value)}
@@ -201,8 +204,8 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-          <div>
+        <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <CardTitle>Pricing Plans</CardTitle>
             <CardDescription>
               Leave price empty for &quot;Coming Soon&quot; or &quot;Custom&quot; label-only plans.
@@ -212,6 +215,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-[40px] w-full shrink-0 sm:min-h-[36px] sm:w-auto"
             onClick={addPlan}
             disabled={plans.length >= 6}
           >
@@ -262,19 +266,21 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs">Plan Name</Label>
                   <Input
+                    className="text-base sm:text-sm"
                     value={plan.name}
                     onChange={(e) => updatePlan(index, "name", e.target.value)}
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs">Numeric Price (nullable)</Label>
                   <Input
                     type="number"
                     min="0"
                     step="0.01"
+                    className="text-base sm:text-sm"
                     placeholder="Leave empty for label"
                     value={plan.price ?? ""}
                     onChange={(e) =>
@@ -286,9 +292,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     }
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs">Price Label</Label>
                   <Input
+                    className="text-base sm:text-sm"
                     placeholder="e.g. Coming Soon"
                     value={plan.price_label}
                     onChange={(e) =>
@@ -296,9 +303,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     }
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs">Currency</Label>
                   <Input
+                    className="text-base sm:text-sm"
                     placeholder="MAD / USD / EUR"
                     value={plan.currency ?? ""}
                     onChange={(e) =>
@@ -309,9 +317,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs">Billing Period</Label>
                   <Input
+                    className="text-base sm:text-sm"
                     placeholder="one-time / monthly / yearly"
                     value={plan.billing_period ?? ""}
                     onChange={(e) =>
@@ -319,9 +328,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     }
                   />
                 </div>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs">CTA Label</Label>
                   <Input
+                    className="text-base sm:text-sm"
                     placeholder="Get Started"
                     value={plan.cta_label ?? ""}
                     onChange={(e) =>
@@ -331,9 +341,10 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 </div>
               </div>
 
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <Label className="text-xs">Description</Label>
                 <Input
+                  className="text-base sm:text-sm"
                   placeholder="Short description of this plan"
                   value={plan.description ?? ""}
                   onChange={(e) =>
@@ -342,10 +353,11 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="min-w-0 space-y-1">
                 <Label className="text-xs">Features (one per line)</Label>
                 <Textarea
                   rows={3}
+                  className="text-base sm:text-sm"
                   value={plan.features.join("\n")}
                   onChange={(e) =>
                     updatePlan(index, "features", e.target.value.split("\n"))
@@ -358,7 +370,11 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           <Separator />
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={saving}>
+            <Button
+              type="submit"
+              disabled={saving}
+              className="min-h-[44px] w-full sm:min-h-[40px] sm:w-auto"
+            >
               {saving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

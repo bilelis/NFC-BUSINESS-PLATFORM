@@ -218,20 +218,20 @@ export function BusinessesTable({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
+      <Card className="p-3 sm:p-4">
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by business name, slug, or city..."
-              className="pl-9"
+              className="min-h-[40px] pl-9 text-base sm:text-sm"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="min-h-[40px] w-full text-base sm:w-[180px] sm:text-sm">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
@@ -245,7 +245,7 @@ export function BusinessesTable({
             </Select>
 
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="min-h-[40px] w-full text-base sm:w-[140px] sm:text-sm">
                 <SelectValue placeholder="All Statuses" />
               </SelectTrigger>
               <SelectContent>
@@ -258,7 +258,7 @@ export function BusinessesTable({
         </div>
       </Card>
 
-      {/* Table */}
+      {/* Table / Mobile Cards */}
       <Card className="overflow-hidden">
         {loading && (
           <div className="flex items-center justify-center gap-2 border-b border-border bg-muted/30 py-2 text-xs text-muted-foreground">
@@ -267,6 +267,166 @@ export function BusinessesTable({
           </div>
         )}
 
+        {/* Dedicated Mobile Card View */}
+        <div className="divide-y divide-border md:hidden">
+          {items.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <div className="mx-auto flex max-w-sm flex-col items-center gap-2.5">
+                <p className="text-sm font-medium text-foreground">
+                  No businesses found
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {search || category !== "all" || status !== "all"
+                    ? "Try adjusting your search or filter criteria."
+                    : "Create your first NFC/QR digital business card page to get started."}
+                </p>
+                {!search && category === "all" && status === "all" && (
+                  <Button asChild size="sm" className="mt-1 min-h-[40px]">
+                    <Link href="/admin/businesses/new">
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      Add Business
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            items.map((biz) => {
+              const enabledLinksCount = biz.business_links.filter(
+                (l) => l.is_enabled
+              ).length;
+              const nfcStatus = biz.business_card?.nfc_status ?? "ready";
+              return (
+                <div key={biz.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border text-xs font-semibold"
+                        style={{
+                          backgroundColor: biz.secondary_color,
+                          color: biz.primary_color,
+                        }}
+                      >
+                        {biz.logo_url ? (
+                          <img
+                            src={biz.logo_url}
+                            alt={biz.business_name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          biz.business_name.slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/businesses/${biz.id}`}
+                          className="block truncate text-sm font-semibold text-foreground hover:text-primary"
+                        >
+                          {biz.business_name}
+                        </Link>
+                        <p className="truncate font-mono text-[11px] text-muted-foreground">
+                          /{biz.slug}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 pt-0.5">
+                      <Switch
+                        checked={biz.is_active}
+                        disabled={togglingId === biz.id}
+                        onCheckedChange={() => void handleToggleActive(biz)}
+                        aria-label={`Toggle active status for ${biz.business_name}`}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <Badge variant="secondary">{biz.category}</Badge>
+                    <Badge
+                      variant={
+                        nfcStatus === "active"
+                          ? "success"
+                          : nfcStatus === "disabled"
+                            ? "destructive"
+                            : nfcStatus === "programmed"
+                              ? "default"
+                              : "outline"
+                      }
+                      className="capitalize"
+                    >
+                      NFC: {nfcStatus}
+                    </Badge>
+                    <span className="px-1">{enabledLinksCount} links</span>
+                    {biz.city && <span>• {biz.city}</span>}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button asChild size="sm" className="min-h-[40px] w-full">
+                      <Link href={`/admin/businesses/${biz.id}`}>
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="min-h-[40px] w-full"
+                    >
+                      <a
+                        href={`/${encodeURIComponent(biz.slug)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Live
+                      </a>
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-[40px] px-2 text-xs"
+                      onClick={() => void handleCopyUrl(biz)}
+                    >
+                      {copiedId === biz.id ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      Copy
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-[40px] px-2 text-xs"
+                      onClick={() => setQrBusiness(biz)}
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                      QR
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-[40px] px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => setDeleteTarget(biz)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -468,17 +628,19 @@ export function BusinessesTable({
             )}
           </TableBody>
         </Table>
+        </div>
 
         {/* Pagination */}
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-4 py-3 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
           <p>
             Showing <span className="font-medium text-foreground">{items.length}</span> of{" "}
             <span className="font-medium text-foreground">{total}</span> businesses
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center justify-center gap-2 sm:w-auto sm:justify-end">
             <Button
               variant="outline"
               size="sm"
+              className="min-h-[40px] sm:min-h-[34px]"
               disabled={page <= 1 || loading}
               onClick={() =>
                 void fetchBusinesses({ page: page - 1, search, category, status })
@@ -487,12 +649,13 @@ export function BusinessesTable({
               <ChevronLeft className="h-3.5 w-3.5" />
               Prev
             </Button>
-            <span className="px-2">
+            <span className="min-w-[82px] text-center px-1 tabular-nums">
               Page {page} / {totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
+              className="min-h-[40px] sm:min-h-[34px]"
               disabled={page >= totalPages || loading}
               onClick={() =>
                 void fetchBusinesses({ page: page + 1, search, category, status })
@@ -520,7 +683,7 @@ export function BusinessesTable({
           if (!open && !deleting) setDeleteTarget(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="max-w-[calc(100vw-2rem)] max-h-[90dvh] overflow-y-auto">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete business?</AlertDialogTitle>
             <AlertDialogDescription>

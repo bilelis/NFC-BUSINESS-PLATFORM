@@ -157,10 +157,10 @@ export function GalleryUploadField({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <Label className="flex items-center gap-1.5 text-sm font-medium">
-            <Images className="h-4 w-4 text-primary" />
+            <Images className="h-4 w-4 shrink-0 text-primary" />
             Photo Gallery
           </Label>
           <p className="text-[11px] text-muted-foreground">
@@ -168,7 +168,7 @@ export function GalleryUploadField({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 sm:justify-end">
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
             {value.length} / {maxImages}
           </span>
@@ -185,6 +185,7 @@ export function GalleryUploadField({
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-[40px] sm:min-h-[34px]"
             onClick={() => inputRef.current?.click()}
             disabled={uploading || remaining === 0}
           >
@@ -243,37 +244,37 @@ export function GalleryUploadField({
                     type="button"
                     variant="secondary"
                     size="icon"
-                    className="h-6 w-6 bg-black/65 text-white hover:bg-black/80"
+                    className="h-8 w-8 bg-black/65 text-white hover:bg-black/80 sm:h-6 sm:w-6"
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
                     aria-label="Move photo left"
                   >
-                    <ArrowLeft className="h-3 w-3" />
+                    <ArrowLeft className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                   </Button>
                   <Button
                     type="button"
                     variant="secondary"
                     size="icon"
-                    className="h-6 w-6 bg-black/65 text-white hover:bg-black/80"
+                    className="h-8 w-8 bg-black/65 text-white hover:bg-black/80 sm:h-6 sm:w-6"
                     disabled={idx === value.length - 1}
                     onClick={() => handleMove(idx, 1)}
                     aria-label="Move photo right"
                   >
-                    <ArrowRight className="h-3 w-3" />
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                   </Button>
                   <Button
                     type="button"
                     variant="destructive"
                     size="icon"
-                    className="h-6 w-6"
+                    className="h-8 w-8 sm:h-6 sm:w-6"
                     disabled={removingIndex === idx}
                     onClick={() => void handleRemove(idx)}
                     aria-label="Remove photo"
                   >
                     {removingIndex === idx ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-3 sm:w-3" />
                     ) : (
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                     )}
                   </Button>
                 </div>
@@ -284,7 +285,7 @@ export function GalleryUploadField({
                   onChange={(e) => handleCaptionChange(idx, e.target.value)}
                   placeholder="Optional caption..."
                   maxLength={140}
-                  className="h-8 text-xs"
+                  className="h-9 text-base sm:h-8 sm:text-xs"
                 />
               </div>
             </div>

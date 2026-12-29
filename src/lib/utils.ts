@@ -14,7 +14,7 @@ export function slugify(input: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 64);
+    .slice(0, 63);
 }
 
 export function isValidHexColor(value: string): boolean {
