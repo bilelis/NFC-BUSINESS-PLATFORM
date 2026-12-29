@@ -11,15 +11,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { SupabaseSetupBanner } from "./supabase-setup-banner";
 
 interface AdminLoginFormProps {
-  supabaseConfigured: boolean;
   nextPath?: string;
 }
 
 export function AdminLoginForm({
-  supabaseConfigured,
   nextPath = "/admin",
 }: AdminLoginFormProps) {
   const router = useRouter();
@@ -37,7 +34,7 @@ export function AdminLoginForm({
       const supabase = createClient();
       if (!supabase) {
         setError(
-          "Supabase is not configured. Add your environment variables first."
+          "Unable to connect to authentication service. Please try again shortly."
         );
         return;
       }
@@ -96,79 +93,68 @@ export function AdminLoginForm({
           </p>
         </div>
 
-        {!supabaseConfigured ? (
-          <SupabaseSetupBanner
-            title="Supabase authentication is not configured yet"
-            description="To sign in to the Super Admin Dashboard, configure your Supabase project keys in .env.local, run the SQL migrations, and assign super_admin role to your profile."
-          />
-        ) : (
-          <Card className="mx-auto max-w-md border-border bg-card/85 shadow-xl backdrop-blur-md">
-            <CardHeader>
-              <CardTitle className="text-lg">Sign in</CardTitle>
-              <CardDescription>
-                Requires an authenticated account with{" "}
-                <code className="rounded bg-muted px-1 py-0.5 text-xs">
-                  super_admin
-                </code>{" "}
-                role.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {error && (
-                  <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
-                    {error}
-                  </div>
+        <Card className="mx-auto w-full max-w-md border-border bg-card/85 shadow-xl backdrop-blur-md">
+          <CardHeader>
+            <CardTitle className="text-lg">Sign in</CardTitle>
+            <CardDescription>
+              Sign in with your administrator credentials.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
+                  {error}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-email">Email Address</Label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="admin-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    placeholder="admin@example.com"
+                    className="min-h-[44px] pl-9 text-base sm:min-h-[40px] sm:text-sm"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-password">Password</Label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="admin-password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    placeholder="••••••••"
+                    className="min-h-[44px] pl-9 text-base sm:min-h-[40px] sm:text-sm"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <Button type="submit" className="min-h-[44px] w-full sm:min-h-[40px]" disabled={submitting}>
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  "Sign in to Admin"
                 )}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="admin-email">Email Address</Label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="admin-email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      placeholder="admin@nextap.ma"
-                      className="min-h-[44px] pl-9 text-base sm:min-h-[40px] sm:text-sm"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="admin-password">Password</Label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      id="admin-password"
-                      type="password"
-                      autoComplete="current-password"
-                      required
-                      placeholder="••••••••"
-                      className="min-h-[44px] pl-9 text-base sm:min-h-[40px] sm:text-sm"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <Button type="submit" className="min-h-[44px] w-full sm:min-h-[40px]" disabled={submitting}>
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Signing in...
-                    </>
-                  ) : (
-                    "Sign in to Admin"
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

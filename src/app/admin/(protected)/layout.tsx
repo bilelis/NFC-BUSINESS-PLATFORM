@@ -4,7 +4,6 @@ import { ShieldAlert } from "lucide-react";
 import { requireSuperAdmin } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { SupabaseSetupBanner } from "@/components/admin/supabase-setup-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -16,13 +15,7 @@ export default async function AdminProtectedLayout({
   children: React.ReactNode;
 }) {
   if (!isSupabaseConfigured()) {
-    return (
-      <AdminShell brandName="NexTap">
-        <div className="mx-auto max-w-3xl py-8">
-          <SupabaseSetupBanner />
-        </div>
-      </AdminShell>
-    );
+    redirect("/admin/login");
   }
 
   const auth = await requireSuperAdmin();
@@ -34,17 +27,30 @@ export default async function AdminProtectedLayout({
 
     if (auth.status === 503) {
       return (
-        <AdminShell brandName="NexTap">
-          <div className="mx-auto max-w-3xl py-8">
-            <SupabaseSetupBanner />
-          </div>
-        </AdminShell>
+        <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+          <Card className="w-full max-w-md border-border">
+            <CardHeader className="text-center">
+              <CardTitle>Service Temporarily Unavailable</CardTitle>
+              <CardDescription>
+                We could not reach the authentication service right now. Please try again shortly.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              <Button asChild>
+                <Link href="/admin">Try Again</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/">Return to Public Site</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       );
     }
 
     // 403 — authenticated user without super_admin role
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
         <Card className="w-full max-w-md border-destructive/30">
           <CardHeader className="text-center">
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/15 text-destructive">
@@ -52,12 +58,7 @@ export default async function AdminProtectedLayout({
             </div>
             <CardTitle>Access Denied</CardTitle>
             <CardDescription>
-              Your account is signed in, but it does not have Super Admin
-              privileges. To grant access, set{" "}
-              <code className="rounded bg-muted px-1 py-0.5 text-foreground">
-                profiles.role = &apos;super_admin&apos;
-              </code>{" "}
-              in Supabase SQL Editor.
+              Your account does not have administrator access.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">

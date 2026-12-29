@@ -1630,7 +1630,7 @@ export function BusinessPageView({
               />
               {config.badge_text && (
                 <span
-                  className="absolute bottom-3 left-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
+                  className="absolute left-3 top-3 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-white/25 bg-black/50 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md"
                 >
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full"

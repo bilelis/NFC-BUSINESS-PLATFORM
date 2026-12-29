@@ -26,10 +26,5 @@ export default async function AdminLoginPage({
     }
   }
 
-  return (
-    <AdminLoginForm
-      supabaseConfigured={supabaseConfigured}
-      nextPath={params.next ?? "/admin"}
-    />
-  );
+  return <AdminLoginForm nextPath={params.next ?? "/admin"} />;
 }
