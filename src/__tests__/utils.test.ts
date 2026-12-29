@@ -5,6 +5,7 @@ import {
   formatUrl,
   getPublicBusinessUrl,
   isValidHexColor,
+  normalizeWhatsAppUrl,
   safeHref,
   slugify,
 } from "@/lib/utils";
@@ -119,5 +120,31 @@ describe("env client inlining guard", () => {
     expect(envSource).not.toContain("process.env[");
     expect(envSource).toContain("process.env.NEXT_PUBLIC_SUPABASE_URL");
     expect(envSource).toContain("process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  });
+});
+
+describe("normalizeWhatsAppUrl()", () => {
+  it("converts international phone numbers into wa.me links", () => {
+    expect(normalizeWhatsAppUrl("+212 6 12 34 56 78")).toBe(
+      "https://wa.me/212612345678"
+    );
+    expect(normalizeWhatsAppUrl("0033612345678")).toBe(
+      "https://wa.me/33612345678"
+    );
+    expect(
+      normalizeWhatsAppUrl("+212612345678", "Hello!")
+    ).toBe("https://wa.me/212612345678?text=Hello!");
+  });
+
+  it("preserves safe existing wa.me URLs and blocks unsafe schemes", () => {
+    expect(normalizeWhatsAppUrl("https://wa.me/212600000000")).toBe(
+      "https://wa.me/212600000000"
+    );
+    expect(normalizeWhatsAppUrl("http://wa.me/212600000000")).toBe(
+      "https://wa.me/212600000000"
+    );
+    expect(normalizeWhatsAppUrl("javascript:alert(1)")).toBe("");
+    expect(normalizeWhatsAppUrl("data:text/html,hi")).toBe("");
+    expect(normalizeWhatsAppUrl("")).toBe("");
   });
 });

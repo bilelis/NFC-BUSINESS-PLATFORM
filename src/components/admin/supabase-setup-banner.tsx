@@ -39,9 +39,9 @@ export function SupabaseSetupBanner({
               1. Add .env.local
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Set <code className="rounded bg-background px-1 py-0.5 text-foreground">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-              <code className="rounded bg-background px-1 py-0.5 text-foreground">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and optionally{" "}
-              <code className="rounded bg-background px-1 py-0.5 text-foreground">NEXT_PUBLIC_SITE_URL</code>.
+              Set <code className="break-all rounded bg-background px-1 py-0.5 text-foreground">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
+              <code className="break-all rounded bg-background px-1 py-0.5 text-foreground">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and optionally{" "}
+              <code className="break-all rounded bg-background px-1 py-0.5 text-foreground">NEXT_PUBLIC_SITE_URL</code>.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3.5">

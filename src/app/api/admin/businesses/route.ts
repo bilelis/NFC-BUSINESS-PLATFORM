@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/supabase/admin";
 import { createBusinessSchema } from "@/lib/validations/business";
-import { generateCardCode, getPublicBusinessUrl } from "@/lib/utils";
+import {
+  generateCardCode,
+  getPublicBusinessUrl,
+  normalizeWhatsAppUrl,
+} from "@/lib/utils";
 import type {
   Business,
   BusinessCard,
@@ -167,6 +171,7 @@ export async function POST(request: NextRequest) {
       .from("businesses")
       .insert({
         ...businessData,
+        gallery_images: businessData.gallery_images ?? [],
         page_config: (businessData.page_config ?? {}) as PageConfig,
       })
       .select("*")
@@ -198,17 +203,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2. Insert non-empty links
+    // 2. Insert non-empty links (and auto-generate WhatsApp button if number provided)
     let insertedLinks: BusinessLink[] = [];
-    const validLinks = links.filter((link) => link.url.trim().length > 0);
-    if (validLinks.length > 0) {
-      const linkRows = validLinks.map((link, index) => ({
+    const normalizedLinks = links
+      .filter((link) => link.url.trim().length > 0)
+      .map((link) => ({
+        ...link,
+        url:
+          link.link_type === "whatsapp"
+            ? normalizeWhatsAppUrl(link.url)
+            : link.url.trim(),
+      }))
+      .filter((link) => link.url.length > 0);
+
+    const hasWhatsappLink = normalizedLinks.some(
+      (link) => link.link_type === "whatsapp"
+    );
+    if (!hasWhatsappLink && businessData.whatsapp) {
+      const autoWaUrl = normalizeWhatsAppUrl(businessData.whatsapp);
+      if (autoWaUrl) {
+        normalizedLinks.unshift({
+          link_type: "whatsapp",
+          label: "Chat on WhatsApp",
+          url: autoWaUrl,
+          display_order: 0,
+          is_enabled: true,
+        });
+      }
+    }
+
+    if (normalizedLinks.length > 0) {
+      const linkRows = normalizedLinks.map((link, index) => ({
         business_id: createdBusiness.id,
         link_type: link.link_type,
         label: link.label.trim(),
-        url: link.url.trim(),
-        display_order:
-          typeof link.display_order === "number" ? link.display_order : index,
+        url: link.url,
+        display_order: index,
         is_enabled: link.is_enabled,
       }));
 

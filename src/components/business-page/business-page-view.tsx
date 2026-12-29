@@ -4,7 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Images,
   Mail,
   MapPin,
   Phone,
@@ -12,12 +15,14 @@ import {
   Share2,
   Sparkles,
   UserPlus,
+  X,
 } from "lucide-react";
 import type {
   ButtonStyle,
   BusinessLink,
   EventType,
   FontFamily,
+  GalleryImage,
   TemplateType,
 } from "@/types/database";
 import type { BusinessPageViewProps } from "@/types";
@@ -27,6 +32,7 @@ import {
   getPublicBusinessUrl,
   isLightColor,
   isValidHexColor,
+  normalizeWhatsAppUrl,
   safeHref,
 } from "@/lib/utils";
 import { getLinkTypeMeta, LinkIcon } from "./link-icon";
@@ -241,7 +247,10 @@ function LinkButton({
   animationsEnabled,
   onTrack,
 }: LinkButtonProps) {
-  const href = safeHref(link.url);
+  const href =
+    link.link_type === "whatsapp"
+      ? safeHref(normalizeWhatsAppUrl(link.url))
+      : safeHref(link.url);
   const isExternal = /^https?:\/\//i.test(href);
   const meta = getLinkTypeMeta(link.link_type);
   const radiusClass = getButtonRadiusClass(buttonStyle);
@@ -501,6 +510,7 @@ export function BusinessPageView({
   siteUrl,
 }: BusinessPageViewProps) {
   const [shareOpen, setShareOpen] = React.useState(false);
+  const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const trackedMountRef = React.useRef(false);
 
   const config = business.page_config ?? {};
@@ -527,6 +537,109 @@ export function BusinessPageView({
   const showSaveContact = config.show_save_contact !== false;
   const showQrShare = config.show_qr_share !== false;
   const showPoweredBy = config.show_powered_by !== false;
+  const galleryImages = React.useMemo(
+    () =>
+      Array.isArray(business.gallery_images)
+        ? (business.gallery_images as GalleryImage[]).filter(
+            (img) => img && typeof img.url === "string" && img.url.trim().length > 0
+          )
+        : [],
+    [business.gallery_images]
+  );
+  const showGallery = config.show_gallery !== false && galleryImages.length > 0;
+
+  React.useEffect(() => {
+    if (lightboxIndex === null) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setLightboxIndex(null);
+      else if (e.key === "ArrowRight")
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % galleryImages.length
+        );
+      else if (e.key === "ArrowLeft")
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + galleryImages.length) % galleryImages.length
+        );
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxIndex, galleryImages.length]);
+
+  const renderGallery = () => {
+    if (!showGallery) return null;
+    const itemRadius =
+      buttonStyle === "sharp"
+        ? "rounded-none"
+        : buttonStyle === "pill"
+          ? "rounded-2xl"
+          : "rounded-xl";
+    return (
+      <section className="mt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Images
+              className="h-4 w-4"
+              style={{ color: primaryColor }}
+            />
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] opacity-80">
+              Gallery
+            </h2>
+          </div>
+          <span
+            className="rounded-full border px-2 py-0.5 text-[10px] font-medium opacity-75"
+            style={{ borderColor: hexToRgba(textColor, isLightBg ? 0.14 : 0.18) }}
+          >
+            {galleryImages.length} {galleryImages.length === 1 ? "photo" : "photos"}
+          </span>
+        </div>
+
+        <div
+          className={cn(
+            "grid gap-2.5",
+            galleryImages.length === 1
+              ? "grid-cols-1"
+              : galleryImages.length === 2
+                ? "grid-cols-2"
+                : "grid-cols-2 sm:grid-cols-3"
+          )}
+        >
+          {galleryImages.map((item, idx) => (
+            <button
+              key={`${item.url}-${idx}`}
+              type="button"
+              onClick={() => setLightboxIndex(idx)}
+              style={{
+                backgroundColor: hexToRgba(secondaryColor, 0.7),
+                borderColor: hexToRgba(textColor, isLightBg ? 0.1 : 0.14),
+              }}
+              className={cn(
+                "group relative aspect-square cursor-pointer overflow-hidden border text-left",
+                itemRadius,
+                animationsEnabled && "transition-transform duration-200 hover:-translate-y-0.5"
+              )}
+              aria-label={item.caption || `Open gallery photo ${idx + 1}`}
+            >
+              <img
+                src={safeHref(item.url)}
+                alt={item.caption || `${business.business_name} photo ${idx + 1}`}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              {item.caption && (
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-2.5 pb-2 pt-5">
+                  <p className="truncate text-[11px] font-medium text-white">
+                    {item.caption}
+                  </p>
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  };
   const animationsEnabled =
     typeof config.animations_enabled === "boolean"
       ? config.animations_enabled
@@ -941,6 +1054,7 @@ export function BusinessPageView({
             ))}
           </div>
 
+          {renderGallery()}
           {renderFooter()}
         </div>
       );
@@ -1045,6 +1159,7 @@ export function BusinessPageView({
               </div>
             </div>
           </div>
+          {renderGallery()}
           {renderFooter()}
         </div>
       );
@@ -1172,6 +1287,7 @@ export function BusinessPageView({
               </div>
             )}
 
+            {renderGallery()}
             {renderFooter()}
           </div>
         </div>
@@ -1292,6 +1408,7 @@ export function BusinessPageView({
               <div className="mt-5 flex items-stretch gap-2">{quickActions}</div>
             )}
 
+            {renderGallery()}
             {renderFooter()}
           </div>
         </div>
@@ -1392,6 +1509,7 @@ export function BusinessPageView({
             </section>
           )}
 
+          {renderGallery()}
           {renderFooter()}
         </div>
       );
@@ -1495,6 +1613,7 @@ export function BusinessPageView({
           ))}
         </div>
 
+        {renderGallery()}
         {renderFooter()}
       </div>
     );
@@ -1563,6 +1682,80 @@ export function BusinessPageView({
         demoMode={demoMode}
         accentColor={primaryColor}
       />
+
+      {/* Fullscreen Photo Gallery Lightbox */}
+      {lightboxIndex !== null && galleryImages[lightboxIndex] && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo gallery viewer"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxIndex(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(null)}
+            aria-label="Close gallery"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          {galleryImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex(
+                    (lightboxIndex - 1 + galleryImages.length) %
+                      galleryImages.length
+                  );
+                }}
+                aria-label="Previous photo"
+                className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxIndex((lightboxIndex + 1) % galleryImages.length);
+                }}
+                aria-label="Next photo"
+                className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            </>
+          )}
+
+          <div
+            className="flex max-h-[90vh] max-w-4xl flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={safeHref(galleryImages[lightboxIndex].url)}
+              alt={
+                galleryImages[lightboxIndex].caption ||
+                `${business.business_name} photo ${lightboxIndex + 1}`
+              }
+              className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
+            />
+            <div className="flex flex-col items-center gap-1 text-center text-white">
+              {galleryImages[lightboxIndex].caption && (
+                <p className="text-sm font-medium">
+                  {galleryImages[lightboxIndex].caption}
+                </p>
+              )}
+              <p className="text-xs text-white/60">
+                {lightboxIndex + 1} / {galleryImages.length}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

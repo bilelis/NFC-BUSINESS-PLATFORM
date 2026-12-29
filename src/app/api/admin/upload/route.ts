@@ -5,11 +5,12 @@ import {
   deleteBusinessAsset,
   extractStoragePathFromPublicUrl,
   replaceBusinessAsset,
+  uploadGalleryAsset,
   validateImageUpload,
   type AssetKind,
 } from "@/lib/supabase/storage";
 
-const assetKindSchema = z.enum(["logo", "cover", "background", "qr"]);
+const assetKindSchema = z.enum(["logo", "cover", "background", "qr", "gallery"]);
 
 const deleteBodySchema = z.object({
   path: z.string().trim().min(1).optional(),
@@ -72,14 +73,22 @@ export async function POST(request: NextRequest) {
         ? `temp-${crypto.randomUUID().slice(0, 8)}`
         : rawBusinessId;
 
-    const result = await replaceBusinessAsset(auth.supabase, {
-      businessId: safeBusinessId,
-      assetKind: parsedKind.data as AssetKind,
-      file: buffer,
-      contentType: file.type,
-      sizeBytes: file.size,
-      previousPublicUrl,
-    });
+    const result =
+      parsedKind.data === "gallery"
+        ? await uploadGalleryAsset(auth.supabase, {
+            businessId: safeBusinessId,
+            file: buffer,
+            contentType: file.type,
+            sizeBytes: file.size,
+          })
+        : await replaceBusinessAsset(auth.supabase, {
+            businessId: safeBusinessId,
+            assetKind: parsedKind.data as AssetKind,
+            file: buffer,
+            contentType: file.type,
+            sizeBytes: file.size,
+            previousPublicUrl,
+          });
 
     return NextResponse.json({
       success: true,

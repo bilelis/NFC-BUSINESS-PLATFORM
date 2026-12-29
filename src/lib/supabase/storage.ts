@@ -6,7 +6,7 @@ import {
 } from "@/lib/constants";
 import type { Database } from "@/types/database";
 
-export type AssetKind = "logo" | "cover" | "background" | "qr";
+export type AssetKind = "logo" | "cover" | "background" | "qr" | "gallery";
 
 const MIME_EXTENSION_MAP: Record<string, string> = {
   "image/png": "png",
@@ -60,6 +60,13 @@ export function buildAssetPath(
 ): string {
   const safeId = sanitizeStorageSegment(businessId) || "general";
   const safeExt = extension.replace(/[^a-z0-9]/gi, "").toLowerCase() || "png";
+  if (assetKind === "gallery") {
+    const unique =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().slice(0, 8)
+        : Math.random().toString(36).slice(2, 10);
+    return `${safeId}/gallery/${Date.now()}-${unique}.${safeExt}`;
+  }
   return `${safeId}/${assetKind}.${safeExt}`;
 }
 
@@ -149,6 +156,25 @@ export async function replaceBusinessAsset(
   }
 
   return result;
+}
+
+export async function uploadGalleryAsset(
+  supabase: SupabaseClient<Database>,
+  params: {
+    businessId: string;
+    file: File | Blob | Buffer | Uint8Array;
+    contentType: string;
+    sizeBytes: number;
+  }
+): Promise<UploadAssetResult> {
+  return uploadBusinessAsset(supabase, {
+    businessId: params.businessId,
+    assetKind: "gallery",
+    file: params.file,
+    contentType: params.contentType,
+    sizeBytes: params.sizeBytes,
+    upsert: false,
+  });
 }
 
 export async function deleteBusinessAsset(

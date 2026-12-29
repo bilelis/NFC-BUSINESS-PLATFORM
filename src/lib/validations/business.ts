@@ -5,6 +5,7 @@ import {
   MAX_IMAGE_SIZE_BYTES,
   RESERVED_SLUGS,
 } from "@/lib/constants";
+import { normalizeWhatsAppUrl } from "@/lib/utils";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -129,6 +130,7 @@ export const pageConfigSchema = z
     show_cover: z.boolean().optional(),
     show_description: z.boolean().optional(),
     show_location: z.boolean().optional(),
+    show_gallery: z.boolean().optional(),
     show_contact_bar: z.boolean().optional(),
     show_save_contact: z.boolean().optional(),
     show_qr_share: z.boolean().optional(),
@@ -144,18 +146,40 @@ export const pageConfigSchema = z
   .passthrough()
   .default({});
 
-export const businessLinkInputSchema = z.object({
-  id: z.string().uuid().optional(),
-  link_type: z.enum(LINK_TYPE_VALUES),
-  label: z
-    .string()
-    .trim()
-    .min(1, "Link label is required")
-    .max(80, "Label must be 80 characters or fewer"),
+export const galleryImageSchema = z.object({
   url: safeUrlSchema,
-  display_order: z.number().int().min(0).max(1000).default(0),
-  is_enabled: z.boolean().default(true),
+  caption: z.string().trim().max(140).optional(),
 });
+
+export const businessLinkInputSchema = z.preprocess(
+  (raw) => {
+    if (
+      raw &&
+      typeof raw === "object" &&
+      (raw as { link_type?: unknown }).link_type === "whatsapp" &&
+      typeof (raw as { url?: unknown }).url === "string"
+    ) {
+      const normalized = normalizeWhatsAppUrl((raw as { url: string }).url);
+      return {
+        ...(raw as Record<string, unknown>),
+        url: normalized || (raw as { url: string }).url,
+      };
+    }
+    return raw;
+  },
+  z.object({
+    id: z.string().uuid().optional(),
+    link_type: z.enum(LINK_TYPE_VALUES),
+    label: z
+      .string()
+      .trim()
+      .min(1, "Link label is required")
+      .max(80, "Label must be 80 characters or fewer"),
+    url: safeUrlSchema,
+    display_order: z.number().int().min(0).max(1000).default(0),
+    is_enabled: z.boolean().default(true),
+  })
+);
 
 export const createBusinessSchema = z.object({
   business_name: z
@@ -182,6 +206,7 @@ export const createBusinessSchema = z.object({
   logo_url: optionalSafeUrlSchema,
   cover_image_url: optionalSafeUrlSchema,
   background_image_url: optionalSafeUrlSchema,
+  gallery_images: z.array(galleryImageSchema).max(12).optional(),
   background_color: hexColorSchema.default("#0A0A0B"),
   primary_color: hexColorSchema.default("#6366F1"),
   secondary_color: hexColorSchema.default("#18181B"),
@@ -218,7 +243,9 @@ export const imageUploadValidationSchema = z.object({
     .int()
     .positive("File cannot be empty")
     .max(MAX_IMAGE_SIZE_BYTES, "Image must be 5 MB or smaller"),
-  assetKind: z.enum(["logo", "cover", "background", "qr"]).default("logo"),
+  assetKind: z
+    .enum(["logo", "cover", "background", "qr", "gallery"])
+    .default("logo"),
 });
 
 export type CreateBusinessInput = z.infer<typeof createBusinessSchema>;

@@ -114,6 +114,48 @@ export function buildWhatsAppUrl(phone: string, message?: string): string {
   return base;
 }
 
+/**
+ * Accepts either a raw phone number (e.g. "+212 6 12 34 56 78", "0033612345678")
+ * or an existing WhatsApp URL (e.g. "https://wa.me/2126...") and returns a
+ * safe, normalized https://wa.me/<digits> URL. Blocks unsafe schemes.
+ */
+export function normalizeWhatsAppUrl(input: string, message?: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.startsWith("javascript:") ||
+    lower.startsWith("data:") ||
+    lower.startsWith("vbscript:") ||
+    lower.startsWith("file:")
+  ) {
+    return "";
+  }
+
+  if (/^https?:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(trimmed)) {
+    return trimmed.replace(/^http:\/\//i, "https://");
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  let digits = trimmed.replace(/[^\d]/g, "");
+  if (digits.startsWith("00") && digits.length > 8) {
+    digits = digits.slice(2);
+  }
+  if (digits.length >= 6) {
+    const base = `https://wa.me/${digits}`;
+    if (message?.trim()) {
+      return `${base}?text=${encodeURIComponent(message.trim())}`;
+    }
+    return base;
+  }
+
+  return formatUrl(trimmed);
+}
+
 export function generateCardCode(slug?: string): string {
   const prefix = (slug ?? "NT")
     .replace(/[^a-zA-Z0-9]/g, "")

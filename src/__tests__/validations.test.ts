@@ -231,6 +231,59 @@ describe("business validation schemas", () => {
     const patch = updateBusinessSchema.safeParse({ is_active: false });
     expect(patch.success).toBe(true);
   });
+
+  it("normalizes WhatsApp phone numbers inside businessLinkInputSchema and validates gallery_images", () => {
+    const waLink = createBusinessSchema.safeParse({
+      business_name: "Salon Atlas",
+      slug: "salon-atlas",
+      category: "Beauty Salon",
+      whatsapp: "+212 6 12 34 56 78",
+      links: [
+        {
+          link_type: "whatsapp",
+          label: "Chat on WhatsApp",
+          url: "+212 6 12 34 56 78",
+          display_order: 0,
+          is_enabled: true,
+        },
+      ],
+      gallery_images: [
+        { url: "https://example.com/photo1.jpg", caption: "Interior" },
+        { url: "https://example.com/photo2.jpg" },
+      ],
+    });
+    expect(waLink.success).toBe(true);
+    if (waLink.success) {
+      expect(waLink.data.links?.[0]?.url).toBe("https://wa.me/212612345678");
+      expect(waLink.data.gallery_images?.length).toBe(2);
+    }
+
+    const unsafeGallery = createBusinessSchema.safeParse({
+      business_name: "Salon Atlas",
+      slug: "salon-atlas",
+      category: "Beauty Salon",
+      gallery_images: [{ url: "javascript:alert(1)" }],
+    });
+    expect(unsafeGallery.success).toBe(false);
+
+    const tooManyGallery = createBusinessSchema.safeParse({
+      business_name: "Salon Atlas",
+      slug: "salon-atlas",
+      category: "Beauty Salon",
+      gallery_images: Array.from({ length: 13 }, (_, i) => ({
+        url: `https://example.com/p${i}.jpg`,
+      })),
+    });
+    expect(tooManyGallery.success).toBe(false);
+
+    expect(
+      imageUploadValidationSchema.safeParse({
+        mimeType: "image/jpeg",
+        size: 1024,
+        assetKind: "gallery",
+      }).success
+    ).toBe(true);
+  });
 });
 
 describe("contact validation schemas", () => {

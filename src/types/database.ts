@@ -44,6 +44,11 @@ export type ContactMessageStatus = "new" | "read" | "archived";
 
 export type SlugStatus = "active" | "inactive" | "not_found";
 
+export type GalleryImage = {
+  url: string;
+  caption?: string;
+};
+
 export type PageConfig = {
   tagline?: string;
   badge_text?: string;
@@ -52,6 +57,7 @@ export type PageConfig = {
   show_cover?: boolean;
   show_description?: boolean;
   show_location?: boolean;
+  show_gallery?: boolean;
   show_contact_bar?: boolean;
   show_save_contact?: boolean;
   show_qr_share?: boolean;
@@ -102,6 +108,7 @@ export type Business = {
   logo_url: string | null;
   cover_image_url: string | null;
   background_image_url: string | null;
+  gallery_images: GalleryImage[];
   background_color: string;
   primary_color: string;
   secondary_color: string;
@@ -203,6 +210,7 @@ export type Database = {
           logo_url?: string | null;
           cover_image_url?: string | null;
           background_image_url?: string | null;
+          gallery_images?: GalleryImage[];
           background_color?: string;
           primary_color?: string;
           secondary_color?: string;
@@ -230,6 +238,7 @@ export type Database = {
           logo_url?: string | null;
           cover_image_url?: string | null;
           background_image_url?: string | null;
+          gallery_images?: GalleryImage[];
           background_color?: string;
           primary_color?: string;
           secondary_color?: string;

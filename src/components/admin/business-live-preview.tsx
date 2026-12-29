@@ -6,6 +6,7 @@ import { cn, isLightColor } from "@/lib/utils";
 import type {
   ButtonStyle,
   FontFamily,
+  GalleryImage,
   LinkType,
   TemplateType,
 } from "@/types/database";
@@ -42,6 +43,8 @@ export interface BusinessPreviewData {
   show_cover?: boolean;
   show_description?: boolean;
   show_location?: boolean;
+  show_gallery?: boolean;
+  gallery_images?: GalleryImage[];
   links: PreviewLink[];
 }
 
@@ -288,6 +291,31 @@ export function BusinessLivePreview({ data }: { data: BusinessPreviewData }) {
                   </div>
                 )}
               </div>
+
+              {/* Mini Gallery Preview */}
+              {data.show_gallery !== false &&
+                data.gallery_images &&
+                data.gallery_images.length > 0 && (
+                  <div className="mt-4 text-left">
+                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider opacity-60">
+                      Gallery ({data.gallery_images.length})
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {data.gallery_images.slice(0, 6).map((img, i) => (
+                        <div
+                          key={`${img.url}-${i}`}
+                          className="aspect-square overflow-hidden rounded-md bg-black/20"
+                        >
+                          <img
+                            src={img.url}
+                            alt={img.caption || `Gallery ${i + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
               {/* Footer share preview */}
               <div className="mt-5 flex items-center justify-center gap-1.5 text-[10px] opacity-55">

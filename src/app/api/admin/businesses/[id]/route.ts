@@ -3,7 +3,11 @@ import { z } from "zod";
 import { requireSuperAdmin } from "@/lib/supabase/admin";
 import { updateBusinessSchema } from "@/lib/validations/business";
 import { STORAGE_BUCKET } from "@/lib/constants";
-import { generateCardCode, getPublicBusinessUrl } from "@/lib/utils";
+import {
+  generateCardCode,
+  getPublicBusinessUrl,
+  normalizeWhatsAppUrl,
+} from "@/lib/utils";
 import type {
   Business,
   BusinessCard,
@@ -215,15 +219,46 @@ export async function PATCH(
         );
       }
 
-      const validLinks = links.filter((link) => link.url.trim().length > 0);
-      if (validLinks.length > 0) {
-        const rows = validLinks.map((link, index) => ({
+      const normalizedLinks = links
+        .filter((link) => link.url.trim().length > 0)
+        .map((link) => ({
+          ...link,
+          url:
+            link.link_type === "whatsapp"
+              ? normalizeWhatsAppUrl(link.url)
+              : link.url.trim(),
+        }))
+        .filter((link) => link.url.length > 0);
+
+      const hasWhatsappLink = normalizedLinks.some(
+        (link) => link.link_type === "whatsapp"
+      );
+      const nextWhatsapp =
+        businessUpdates.whatsapp !== undefined
+          ? businessUpdates.whatsapp
+          : existing.whatsapp;
+      if (
+        !hasWhatsappLink &&
+        businessUpdates.whatsapp &&
+        nextWhatsapp &&
+        normalizeWhatsAppUrl(nextWhatsapp)
+      ) {
+        normalizedLinks.unshift({
+          link_type: "whatsapp",
+          label: "Chat on WhatsApp",
+          url: normalizeWhatsAppUrl(nextWhatsapp),
+          display_order: 0,
+          is_enabled: true,
+        });
+      }
+
+      if (normalizedLinks.length > 0) {
+        const rows = normalizedLinks.map((link, index) => ({
           business_id: id,
           link_type: link.link_type,
           label: link.label.trim(),
-          url: link.url.trim(),
-          display_order:
-            typeof link.display_order === "number" ? link.display_order : index,
+          url: link.url,
+          display_order: index,
           is_enabled: link.is_enabled,
         }));
 
@@ -365,14 +400,29 @@ export async function DELETE(
       );
     }
 
-    // Best-effort cleanup of stored assets in business-assets/{id}
+    // Best-effort cleanup of stored assets in business-assets/{id} and {id}/gallery
     try {
       const { data: files } = await auth.supabase.storage
         .from(STORAGE_BUCKET)
         .list(id);
       if (files && files.length > 0) {
-        const paths = files.map((file) => `${id}/${file.name}`);
-        await auth.supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        const paths = files
+          .filter((file) => file.id !== null)
+          .map((file) => `${id}/${file.name}`);
+        if (paths.length > 0) {
+          await auth.supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        }
+      }
+      const { data: galleryFiles } = await auth.supabase.storage
+        .from(STORAGE_BUCKET)
+        .list(`${id}/gallery`);
+      if (galleryFiles && galleryFiles.length > 0) {
+        const galleryPaths = galleryFiles
+          .filter((file) => file.id !== null)
+          .map((file) => `${id}/gallery/${file.name}`);
+        if (galleryPaths.length > 0) {
+          await auth.supabase.storage.from(STORAGE_BUCKET).remove(galleryPaths);
+        }
       }
     } catch (storageErr) {
       console.warn(

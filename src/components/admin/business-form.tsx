@@ -40,12 +40,14 @@ import {
 import {
   formatUrl,
   getPublicBusinessUrl,
+  normalizeWhatsAppUrl,
   slugify,
 } from "@/lib/utils";
 import type {
   BusinessWithRelations,
   ButtonStyle,
   FontFamily,
+  GalleryImage,
   LinkType,
   NfcStatus,
   TemplateType,
@@ -67,6 +69,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { ImageUploadField } from "./image-upload-field";
+import { GalleryUploadField } from "./gallery-upload-field";
 import { BusinessLivePreview } from "./business-live-preview";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -77,6 +80,11 @@ const formLinkSchema = z.object({
   label: z.string().max(80),
   url: z.string().max(2048),
   is_enabled: z.boolean(),
+});
+
+const formGalleryImageSchema = z.object({
+  url: z.string().min(1),
+  caption: z.string().max(140).optional(),
 });
 
 const businessFormSchema = z.object({
@@ -106,6 +114,7 @@ const businessFormSchema = z.object({
   logo_url: z.string().nullable(),
   cover_image_url: z.string().nullable(),
   background_image_url: z.string().nullable(),
+  gallery_images: z.array(formGalleryImageSchema).max(12),
   background_color: z.string().regex(HEX_REGEX, "Valid hex color required"),
   primary_color: z.string().regex(HEX_REGEX, "Valid hex color required"),
   secondary_color: z.string().regex(HEX_REGEX, "Valid hex color required"),
@@ -132,6 +141,7 @@ const businessFormSchema = z.object({
   show_cover: z.boolean(),
   show_description: z.boolean(),
   show_location: z.boolean(),
+  show_gallery: z.boolean(),
   show_contact_bar: z.boolean(),
   show_save_contact: z.boolean(),
   show_qr_share: z.boolean(),
@@ -203,6 +213,9 @@ function getDefaultValues(
     logo_url: business?.logo_url ?? null,
     cover_image_url: business?.cover_image_url ?? null,
     background_image_url: business?.background_image_url ?? null,
+    gallery_images: Array.isArray(business?.gallery_images)
+      ? (business.gallery_images as GalleryImage[]).filter((g) => g?.url)
+      : [],
     background_color:
       business?.background_color ?? DEFAULT_BRAND_COLORS.background_color,
     primary_color:
@@ -229,6 +242,7 @@ function getDefaultValues(
     show_cover: cfg.show_cover !== false,
     show_description: cfg.show_description !== false,
     show_location: cfg.show_location !== false,
+    show_gallery: cfg.show_gallery !== false,
     show_contact_bar: cfg.show_contact_bar !== false,
     show_save_contact: cfg.show_save_contact !== false,
     show_qr_share: cfg.show_qr_share !== false,
@@ -330,6 +344,32 @@ export function BusinessForm({
     }
   }
 
+  function handleWhatsappNumberChange(nextValue: string) {
+    form.setValue("whatsapp", nextValue, { shouldDirty: true });
+    const normalizedUrl = normalizeWhatsAppUrl(nextValue);
+    const currentLinks = form.getValues("links");
+    const waIndex = currentLinks.findIndex((l) => l.link_type === "whatsapp");
+    if (waIndex !== -1) {
+      form.setValue(`links.${waIndex}.url`, normalizedUrl, {
+        shouldDirty: true,
+      });
+      if (normalizedUrl && !currentLinks[waIndex].label.trim()) {
+        form.setValue(`links.${waIndex}.label`, "Chat on WhatsApp", {
+          shouldDirty: true,
+        });
+      }
+      if (normalizedUrl) {
+        form.setValue(`links.${waIndex}.is_enabled`, true, {
+          shouldDirty: true,
+        });
+      }
+    }
+  }
+
+  const autoWhatsappPreviewUrl = values.whatsapp
+    ? normalizeWhatsAppUrl(values.whatsapp)
+    : "";
+
   async function handleCopy(label: string, text: string, key: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -346,14 +386,22 @@ export function BusinessForm({
     try {
       // Prepare and normalize non-empty links with sequential display_order
       const normalizedLinks = data.links
-        .map((link) => ({
-          ...link,
-          url: link.url.trim() ? formatUrl(link.url.trim()) : "",
-          label:
-            link.label.trim() ||
-            LINK_TYPES.find((t) => t.value === link.link_type)?.defaultLabel ||
-            "Open Link",
-        }))
+        .map((link) => {
+          const rawUrl = link.url.trim();
+          const finalUrl = rawUrl
+            ? link.link_type === "whatsapp"
+              ? normalizeWhatsAppUrl(rawUrl)
+              : formatUrl(rawUrl)
+            : "";
+          return {
+            ...link,
+            url: finalUrl,
+            label:
+              link.label.trim() ||
+              LINK_TYPES.find((t) => t.value === link.link_type)?.defaultLabel ||
+              "Open Link",
+          };
+        })
         .filter((link) => link.url.length > 0)
         .map((link, index) => ({
           link_type: link.link_type,
@@ -377,6 +425,12 @@ export function BusinessForm({
         logo_url: data.logo_url || null,
         cover_image_url: data.cover_image_url || null,
         background_image_url: data.background_image_url || null,
+        gallery_images: data.gallery_images
+          .filter((img) => img.url.trim().length > 0)
+          .map((img) => ({
+            url: img.url.trim(),
+            ...(img.caption?.trim() ? { caption: img.caption.trim() } : {}),
+          })),
         background_color: data.background_color,
         primary_color: data.primary_color,
         secondary_color: data.secondary_color,
@@ -398,6 +452,7 @@ export function BusinessForm({
           show_cover: data.show_cover,
           show_description: data.show_description,
           show_location: data.show_location,
+          show_gallery: data.show_gallery,
           show_contact_bar: data.show_contact_bar,
           show_save_contact: data.show_save_contact,
           show_qr_share: data.show_qr_share,
@@ -520,7 +575,7 @@ export function BusinessForm({
                 </TabsTrigger>
                 <TabsTrigger value="branding" className="text-xs sm:text-sm">
                   <Palette className="h-3.5 w-3.5" />
-                  2. Branding
+                  2. Branding &amp; Gallery
                 </TabsTrigger>
                 <TabsTrigger value="links" className="text-xs sm:text-sm">
                   <Link2 className="h-3.5 w-3.5" />
@@ -668,12 +723,28 @@ export function BusinessForm({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="whatsapp">WhatsApp Number</Label>
+                      <Label htmlFor="whatsapp">WhatsApp Number (auto-creates button)</Label>
                       <Input
                         id="whatsapp"
-                        placeholder="+212600000000"
-                        {...form.register("whatsapp")}
+                        placeholder="+212 6 12 34 56 78"
+                        value={values.whatsapp}
+                        onChange={(e) => handleWhatsappNumberChange(e.target.value)}
                       />
+                      {autoWhatsappPreviewUrl && (
+                        <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                          <span className="truncate font-mono">
+                            Button ready: {autoWhatsappPreviewUrl}
+                          </span>
+                          <a
+                            href={autoWhatsappPreviewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="shrink-0 font-semibold underline underline-offset-2"
+                          >
+                            Test
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -756,6 +827,18 @@ export function BusinessForm({
                       aspectClassName="aspect-square md:aspect-video"
                     />
                   </div>
+
+                  <Separator />
+
+                  <GalleryUploadField
+                    value={values.gallery_images}
+                    onChange={(next) =>
+                      form.setValue("gallery_images", next, {
+                        shouldDirty: true,
+                      })
+                    }
+                    businessId={initialBusiness?.id ?? currentSlug}
+                  />
 
                   <Separator />
 
@@ -958,7 +1041,11 @@ export function BusinessForm({
                             {...form.register(`links.${index}.label`)}
                           />
                           <Input
-                            placeholder={meta.placeholder}
+                            placeholder={
+                              currentType === "whatsapp"
+                                ? "+212 6 00 00 00 00 or https://wa.me/212600000000"
+                                : meta.placeholder
+                            }
                             {...form.register(`links.${index}.url`)}
                           />
                         </div>
@@ -1109,6 +1196,7 @@ export function BusinessForm({
                         ["show_cover", "Show Cover Banner"],
                         ["show_description", "Show Description"],
                         ["show_location", "Show City / Location"],
+                        ["show_gallery", "Show Photo Gallery"],
                         ["show_contact_bar", "Show Contact Bar"],
                         ["show_save_contact", "Save Contact Button"],
                         ["show_qr_share", "Share QR Button"],
@@ -1452,6 +1540,8 @@ export function BusinessForm({
               show_cover: values.show_cover,
               show_description: values.show_description,
               show_location: values.show_location,
+              show_gallery: values.show_gallery,
+              gallery_images: values.gallery_images,
               links: values.links,
             }}
           />

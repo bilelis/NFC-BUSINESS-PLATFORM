@@ -44,6 +44,7 @@ export const DEMO_BUSINESSES: Record<DemoSlug, BusinessWithRelations> = {
       highlights: ["Terrace Seating", "Seasonal Menu", "Private Dining"],
     },
     is_active: true,
+    gallery_images: [],
     created_at: NOW,
     updated_at: NOW,
     business_links: [
@@ -159,6 +160,7 @@ export const DEMO_BUSINESSES: Record<DemoSlug, BusinessWithRelations> = {
       highlights: ["Limited Drops", "Personal Styling", "Same-Day Pickup"],
     },
     is_active: true,
+    gallery_images: [],
     created_at: NOW,
     updated_at: NOW,
     business_links: [
@@ -274,6 +276,7 @@ export const DEMO_BUSINESSES: Record<DemoSlug, BusinessWithRelations> = {
       highlights: ["Skin Fades", "Hot Towel Shave", "Online Booking"],
     },
     is_active: true,
+    gallery_images: [],
     created_at: NOW,
     updated_at: NOW,
     business_links: [
@@ -379,6 +382,7 @@ export const DEMO_BUSINESSES: Record<DemoSlug, BusinessWithRelations> = {
       highlights: ["Clinical Facials", "Gel Rituals", "Bridal Glow"],
     },
     is_active: true,
+    gallery_images: [],
     created_at: NOW,
     updated_at: NOW,
     business_links: [
